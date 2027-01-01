@@ -19,7 +19,7 @@ Open either file in a browser, or turn on GitHub Pages (below) to get a public l
 
 ## Features
 
-- 21 career nights with a story and a rival courier, plus Daily Challenge, Free Shift, Day Shift and Live Race modes
+- 21 career nights with a story and a rival courier, plus Daily Challenge, Free Shift and Day Shift modes (Live Race needs the optional setup below)
 - Kowloon, Hong Kong Island, The Peak, Tsing Ma Bridge, the airport, Tuen Mun and the New Territories
 - Combos, drift boosts, alley jumps, police chases, Star Ferry and Peak Tram orders, minibus routes
 - Garage upgrades, vehicles, paint jobs, decals, horns, depots and a monthly season track

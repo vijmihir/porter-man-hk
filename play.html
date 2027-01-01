@@ -53,6 +53,7 @@ canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block;backgrou
 .stage.deliver{background:var(--pink);color:#1a0410}
 .stage.vip{background:var(--amber);color:#1b1300}
 .timer{font-family:var(--f-display);font-size:22px;font-variant-numeric:tabular-nums}
+.timer small{font-family:var(--f-ui);font-weight:700;font-size:.62em;margin-left:2px;letter-spacing:0;opacity:.85}
 .timer.late{color:var(--taxi);animation:blink .6s steps(2) infinite}
 .timer.frozen{color:var(--cyan)}
 @keyframes blink{50%{opacity:.35}}
@@ -65,7 +66,8 @@ canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block;backgrou
 .cond{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
 .cond i{display:block;height:100%;width:100%;background:var(--green);transition:width .25s,background .25s}
 .mapwrap{grid-area:map;justify-self:end;padding:5px;line-height:0}
-#mini{width:180px;height:auto;aspect-ratio:180/155;border-radius:6px;display:block}
+#mini{width:180px;height:auto;aspect-ratio:180/155;border-radius:6px;display:block;pointer-events:auto;cursor:pointer;touch-action:manipulation}
+.clabel{font-size:.9em;margin-right:-4px}
 #fx{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 #spd{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 .combo{position:fixed;left:50%;top:calc(150px + env(safe-area-inset-top,0px));transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:rgba(40,10,60,.72);border:1px solid rgba(214,110,255,.6);box-shadow:0 0 18px rgba(197,107,255,.45);pointer-events:none;font-family:var(--f-display)}
@@ -362,6 +364,7 @@ h4.sec{font-family:var(--f-display);font-weight:400;font-size:16px;letter-spacin
 @media (max-width:720px){.modes{grid-template-columns:1fr}}
 .mode.day .mcn{color:#ff9a3c;text-shadow:0 0 12px rgba(255,154,60,.45)}
 .mode.race .mcn{color:#5dff8a;text-shadow:0 0 12px rgba(93,255,138,.45)}
+.mode.race.soon{opacity:.72;border-style:dashed}.mode.race.soon em{color:var(--muted)}.soonh{font-family:var(--f-display);font-weight:400;font-size:22px;margin:0;color:#5dff8a}
 .mode.race{border-color:rgba(93,255,138,.45);background:linear-gradient(160deg,rgba(93,255,138,.12),rgba(255,255,255,.03) 60%)}
 .comic{max-width:720px;width:100%;padding:18px;display:grid;gap:12px}
 .ctitle{font-family:var(--f-display);font-size:14px;letter-spacing:.1em;color:var(--muted)}
@@ -448,7 +451,7 @@ h4.sec{font-family:var(--f-display);font-weight:400;font-size:16px;letter-spacin
     <div class="job-top"><span class="stage" id="stage">PICK UP</span><span class="timer" id="timer">--</span></div>
     <div class="cargo"><span id="cargo">—</span><span class="cn" id="cargoCn"></span><span class="frag" id="frag"></span></div>
     <div class="route" id="route">—</div>
-    <div class="meta"><span id="dist">0.0 km</span><div class="cond" title="Cargo condition"><i id="condbar"></i></div><span id="condtxt">100%</span></div>
+    <div class="meta"><span id="dist">0.0 km</span><span class="clabel" id="clabel">Cargo</span><div class="cond" title="Cargo condition"><i id="condbar"></i></div><span id="condtxt">100%</span></div>
    </div>
    <div class="offers" id="offers" hidden></div>
   </div>
@@ -463,10 +466,10 @@ h4.sec{font-family:var(--f-display);font-weight:400;font-size:16px;letter-spacin
     <header class="panel hubtop">
       <div class="brand"><div class="vsign sm" aria-hidden="true">香港搬運</div><h1>Porter Man<span>Hong Kong</span></h1></div>
       <div class="prof">
-        <div class="rankline"><span class="cn" id="rankCn">新手</span> <b id="rankEn">Rookie</b> · Level <b id="plv">1</b></div>
+        <div class="rankline"><span class="cn" id="rankCn">新手</span> <b id="rankEn">Rookie</b> · <span id="lvWord">Level</span> <b id="plv">1</b></div>
         <div class="xpbar"><i id="xpbar"></i></div>
         <div class="xptxt" id="xptxt"></div>
-        <div class="wallet">Wallet HK$ <b id="wallet">0</b> · <span id="streakDays"></span></div>
+        <div class="wallet"><span id="walletWord">Wallet</span> HK$ <b id="wallet">0</b> · <span id="streakDays"></span></div>
       </div>
     </header>
     <nav class="tabs" role="tablist" aria-label="Menu">
@@ -487,13 +490,13 @@ h4.sec{font-family:var(--f-display);font-weight:400;font-size:16px;letter-spacin
         <button class="mode daily" id="mDaily" type="button" disabled><span class="mcn">每日挑戰</span><b>Daily Challenge</b><span class="d" id="dailyName">A new challenge every day, with the same orders for every player.</span><em id="dailyBest"></em></button>
         <button class="mode free" id="mFree" type="button" disabled><span class="mcn">自由</span><b>Free Shift</b><span class="d">The classic 5-minute shift from sunset to night, with rush hour and rain.</span><em id="freeBest"></em></button>
         <button class="mode day" id="mDay" type="button" disabled><span class="mcn">日更</span><b>Day Shift</b><span class="d">Morning in the city: school runs, office water and dim sum, 6 a.m. to 10 a.m.</span><em id="dayBest"></em></button>
-        <button class="mode race" id="mRace" type="button" disabled><span class="mcn">鬥快</span><b>Live Race</b><span class="d">Race friends in real time on the same orders. Share a room code and go.</span><em id="raceNote">Up to 8 players</em></button>
+        <button class="mode race" id="mRace" type="button" disabled><span class="mcn">鬥快</span><b>Live Race</b><span class="d" id="raceDesc">Race friends in real time on the same orders. Coming soon.</span><em id="raceNote">Coming soon</em></button>
       </div>
       <div class="event" id="eventCard"></div>
       <div class="settings"><button class="tog" id="tTut" type="button">How to play · tutorial</button><button class="tog" id="tSet" type="button">Settings</button><button class="tog" id="tMusic" type="button" aria-pressed="true">Music: on</button><button class="tog" id="tTilt" type="button" aria-pressed="false">Tilt steering: off</button><span class="note inline" id="padNote">Game controllers work too: plug one in and press any button.</span></div>
       <div class="note" id="loadState">Building the city…</div>
       <div class="err" id="loadErr" hidden>The 3D engine didn't load. Check your connection and reload the page.</div>
-      <div class="howto"><span class="desk"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> or <kbd>WASD</kbd> drive · <kbd>Space</kbd> handbrake · <kbd>H</kbd> horn · <kbd>N</kbd> nitro · <kbd>C</kbd> camera · <kbd>P</kbd> pause · <kbd>F</kbd> photo mode · <kbd>R</kbd> save a clip · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> pick orders · <kbd>B</kbd> music · <kbd>M</kbd> mute.<br></span>Pick up at the blue beam, deliver to the pink one, and choose a Mega Upgrade every few deliveries. Chain near misses, drifts, jumps and shortcuts into combos. Hidden around the city: 30 golden egg tarts and 10 lost cats.</div>
+      <div class="howto" id="howto"><span class="desk"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> or <kbd>WASD</kbd> drive · <kbd>Space</kbd> handbrake · <kbd>H</kbd> horn · <kbd>N</kbd> nitro · <kbd>C</kbd> camera · <kbd>P</kbd> pause · <kbd>F</kbd> photo mode · <kbd>R</kbd> save a clip · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> pick orders · <kbd>B</kbd> music · <kbd>M</kbd> mute.<br></span>Pick up at the blue beam, deliver to the pink one, and choose a Mega Upgrade every few deliveries. Chain near misses, drifts, jumps and shortcuts into combos. Hidden around the city: 30 golden egg tarts and 10 lost cats.</div>
     </section>
     <section class="panel pane" id="pane-levels" hidden>
       <div class="panehead"><button class="back" id="lvBack" type="button">← Back</button><h2>Career · 夜班</h2></div>
@@ -573,7 +576,7 @@ h4.sec{font-family:var(--f-display);font-weight:400;font-size:16px;letter-spacin
 </div>
 
 <div class="overlay" id="setModal" hidden><div class="panel comic"><div class="panehead"><h2 id="setTitle">Settings · 設定</h2></div><div id="setBody"></div><div class="btnrow"><button class="btn" id="setClose" type="button">Done</button></div></div></div>
-<div class="overlay title" id="title"><div class="tbox"><div class="tsign">香港搬運</div><h1>Porter Man<span>Hong Kong</span></h1><div class="tsub">Night shifts · ferries · police chases · live races</div><div class="tgo loading" id="tgo">Building the city…</div></div></div>
+<div class="overlay title" id="title"><div class="tbox"><div class="tsign">香港搬運</div><h1>Porter Man<span>Hong Kong</span></h1><div class="tsub">Night shifts · ferries · police chases · daily challenges</div><div class="tgo loading" id="tgo">Building the city…</div></div></div>
 <div class="overlay" id="story" hidden><div class="panel comic"><div class="ctitle" id="stTitle"></div><div class="panels" id="panels"></div><div class="btnrow"><button class="btn" id="stNext" type="button">Next</button><button class="btn ghost" id="stSkip" type="button">Skip</button></div></div></div>
 <div class="overlay" id="up" hidden>
   <div class="upwrap">
@@ -906,7 +909,7 @@ const BADGES=[
  {c:"蛋糕師傅",n:"Cake master",d:"Deliver a wedding cake in one piece",chk:r=>r&&r.st.cakes>=1},
  {c:"跟車專家",n:"Tail expert",d:"Win a taxi chase",chk:r=>r&&r.st.chases>=1},
  {c:"奉公守法",n:"Clean licence",d:"8+ deliveries in a shift with no fines",chk:r=>r&&r.st.deliveries>=8&&!r.st.fines},
- {c:"車隊",n:"Car collector",d:"Own all four vehicles",chk:()=>PV.filter(v=>v.id!=="minibus").every(v=>save.vehs.includes(v.id))},
+ {c:"車隊",n:"Car collector",d:"Own all five vehicles",chk:()=>PV.every(v=>save.vehs.includes(v.id))},
  {c:"老闆",n:"Tycoon",d:"Hire 6 drivers for your company",chk:()=>save.fleet.drivers>=6},
  {c:"週冠軍",n:"Event champion",d:"Complete a weekly event",chk:()=>save.weekly&&save.weekly.claimed},
  {c:"連環",n:"Combo artist",d:"Reach a ×6 combo",chk:r=>r&&r.st.comboMax>=6},
@@ -1664,8 +1667,8 @@ function updateAI(v,dt,quiet){
   if(v.brk>0){v.brk-=dt;target=0}
   else if(!quiet&&v.type==="taxi"&&state==="play"&&Math.abs(player.speed)>170){const rx=v.x-player.x,ry=v.y-player.y,c=Math.cos(player.a),s=Math.sin(player.a),ah=rx*c+ry*s,lat=Math.abs(rx*s-ry*c);if(ah>70&&ah<170&&lat<20&&(DIRS[v.dir][0]*c+DIRS[v.dir][1]*s)>.8&&Math.random()<dt*.35){v.brk=.9;bubble(v.x,v.y,pick(["停車!","落客!","有客!"]))}}
   if(v.yield>0){v.yield-=dt;target=Math.min(target,v.max*.22)}
-  else if(!quiet&&player.ghost<=0){const rx=player.x-v.x,ry=player.y-v.y,ah=rx*dx+ry*dy,lat=Math.abs(rx*dy-ry*dx);
-   if(ah>0&&lat<24){const gap=ah-v.len/2-20;if(gap<70){target=Math.min(target,gap<6?0:gap*2.2);if(gap<40)blockedByPlayer=true}}}
+  else if(!quiet&&player.ghost<=0&&!(v.ghost>0&&run&&!run.moved)){const rx=player.x-v.x,ry=player.y-v.y,ah=rx*dx+ry*dy,lat=Math.abs(rx*dy-ry*dx);
+   if(ah>0&&lat<24){const gap=ah-v.len/2-20;if(gap<70){target=Math.min(target,gap<6?0:gap*2.2);if(gap<40)blockedByPlayer=true;if(run&&!run.moved&&state==="play"&&gap<60){v.passT=(v.passT||0)+dt;if(v.passT>.7){v.ghost=2;v.passT=0}}}}}
   v.speed+=clamp(target-v.speed,-420*dt,110*dt);if(v.speed<0)v.speed=0;
   if(v.speed<6){v.stuck+=dt;if(blockedByPlayer)v.behind+=dt}else{v.stuck=0;v.behind=0}
   if(v.stuck>2.6&&!blockedByPlayer){v.ghost=1.4;v.stuck=0}
@@ -1848,7 +1851,7 @@ function tiltHandler(e){tilt.seen=true;if(!tilt.on){tilt.steer=0;return}const an
 async function setTilt(on){
   if(on){try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function"){const r=await DeviceOrientationEvent.requestPermission();if(r!=="granted")throw new Error("denied")}
       addEventListener("deviceorientation",tiltHandler);tilt.on=true;
-      setTimeout(()=>{if(tilt.on&&!tilt.seen){tilt.on=false;save.tilt=false;persist();renderSettings();$("padNote").textContent="Tilt steering isn't available here. It works on phones when the game runs on its own page, such as itch.io."}},1800)}
+      setTimeout(()=>{if(tilt.on&&!tilt.seen){tilt.on=false;save.tilt=false;persist();renderSettings();$("padNote").textContent=TR("Tilt steering isn't available in this view. Open the game directly in your phone's browser to use it.","呢度用唔到傾斜轉向,請喺手機瀏覽器直接開遊戲。")}},1800)}
     catch(e){tilt.on=false;$("padNote").textContent="Tilt steering needs motion access, which this page doesn't have."}}
   else{tilt.on=false;tilt.steer=0}
   save.tilt=tilt.on;persist();renderSettings();
@@ -2112,7 +2115,7 @@ function updateJobCard(force){
       if(pk)r.append(` → ${(job.kind==="ferry"||job.kind==="tram")?job.to2.n:job.to.n+(job.to2?" + "+job.to2.n:"")}`);else if(st==="deliver"&&job.to2)r.append(` → then ${job.to2.n}`)}
   }
   const tm=$("timer");
-  if(pk){tm.textContent=`${job.deadline}s`;tm.className="timer"}
+  if(pk){tm.innerHTML=`${job.deadline|0}<small>s</small>`;tm.className="timer"}
   else{const t=Math.ceil(job.timeLeft);tm.textContent=t>=0?fmtT(t):"LATE";tm.className="timer"+(t<0?" late":frozen()?" frozen":"")}
   let cond=1-job.damage,label="";
   if(job.kind==="melt"&&!pk){cond*=meltFresh();label=" fresh"}
@@ -2230,6 +2233,7 @@ function startGame(mode,idx){
   mode=mode||"free";
   unlockAudio();
   ensureDaily();ensureWeekly();
+  if(mode==="daily"){ensureDaily();save.daily.plays=(save.daily.plays||0)+1;persist()}
   run={mode,idx:idx||0,rng:mode==="daily"?mulberry32(todaySeed()*7+1):mode==="race"?mulberry32(raceSeed()):null,st:{deliveries:0,lai:0,near:0,harbour:0,vip:0,perfect:0,streakMax:0,topSpeed:0,tea:0,upgrades:0,crashes:0,parcels:0,starsGained:0,drift:0,alleys:0,fines:0,specials:0,cakes:0,chases:0},notified:{}};
   const dc=mode==="daily"?dailyCfg():null;
   cfg=Object.assign({shift:300,traffic:1,rain:"event",tod0:0,area:null,cargo:null,wind:false,blocks:0,vipAll:false,laiBoost:1,lanterns:false,fireworksAll:false,rush:true,timeMul:1,start:11},mode==="career"?LEVELS[run.idx].cfg:dc?dc.cfg:mode==="day"?{shift:300,sky:"day",h0:6,traffic:1.25,cargo:"morning",rush:true,rain:"event"}:mode==="race"?Object.assign({},raceCfg()):mode==="tutorial"?{shift:9999,traffic:.35,area:"island",rain:"none",rush:false,start:11}:Object.assign({},curWeek().ev.cfg));
@@ -2241,7 +2245,8 @@ function startGame(mode,idx){
   player.x=s.wx;player.y=s.wy;player.a=0;player.speed=0;player.cool=0;player.ghost=0;player.air=0;player.vz=0;player.gear=0;player.stun=0;player.copCd=4;endPursuit();combo.n=0;combo.t=0;combo.bank=0;$("combo").hidden=true;slowmo=0;susp.p=susp.r=susp.y=susp.pv=susp.rv=susp.yv=0;player.lastTile=tileAt(s.tx,s.ty);
   placeBlocks(cfg.blocks||0);
   lvl={};if(GR("nitro"))lvl.nitro=1;shiftLen=cfg.shift;setVehicleModel();applyPaint();offers=null;$("offers").hidden=true;$("jobBody").hidden=false;drift.t=0;drift.slip=0;debris.length=0;smokeParts.length=0;player.camCool=0;ghostRec=[];ghostPlay=ghostKey()&&save.ghosts[ghostKey()]||null;startMusic();
-  populate();
+  populate();run.moved=false;
+  for(const v of vehicles){if(v.tram)continue;const rx=player.x-v.x,ry=player.y-v.y,d=Math.hypot(rx,ry),[ddx,ddy]=DIRS[v.dir],toward=(rx*ddx+ry*ddy)>0&&Math.abs(rx*ddy-ry*ddx)<40;if(d<520||(toward&&d<1300)){const sp=spawnSpot(700);if(sp){v.x=sp.x;v.y=sp.y;v.dir=sp.d;v.ra=sp.d*Math.PI/2;v.speed=v.max*.6;v.stuck=0}}}
   shiftT=0;setMoney(0);deliveries=0;onTime=0;for(const f of floats)f.el.remove();floats=[];lastDistrict="";jobsGiven=0;fwParts=[];
   streak=0;items=[];tollTotal=0;laiTotal=0;nearTotal=0;boost=0;nitroT=0;nitroCd=0;events={};countdown=mode==="race"&&NETS.race?clamp((NETS.race.t0-Date.now())/1000,1,8):3;lastCd=9;
   rain=cfg.rain==="always";gust={t:0,cd:5,vx:0,vy:0};parcel=null;parcelCd=28;lanternMesh.visible=!!cfg.lanterns;
@@ -2302,7 +2307,7 @@ function endGame(){
   if((run.mode==="daily"||run.mode==="free")&&m>0&&LBC){if(save.name){const md=run.mode;lbSubmit(md,m).then(rk=>{const e=document.createElement("span");e.className="gain hot";e.textContent=rk?`Leaderboard: #${rk} ${md==="daily"?"today":"this week"}`:"Score posted to the leaderboard";$("rGains").append(e)}).catch(()=>{const e=document.createElement("span");e.className="gain";e.textContent="Couldn't post to the leaderboard";$("rGains").append(e)})}else add("Save a name in the Ranks tab to join the leaderboard")}
   lastResult={title:run.mode==="free"?"FREE SHIFT":run.title,m,st:g?st:null,deliveries,pct,streak:run.st.streakMax,near:run.st.near,rank:r,date:todayKey()};
   $("hint").hidden=true;clearTimeout(hintTimer);
-  {const h0=cfg.h0===undefined?18:cfg.h0,h1=(h0+4)%24,rh=document.querySelector(".r-head");if(rh){rh.textContent="";const bb=document.createElement("b");bb.textContent="搬運單";rh.append(bb,`Porter Man HK · ${String(h0).padStart(2,"0")}:00–${String(h1).padStart(2,"0")}:00`)}}
+  {const h0=cfg.h0===undefined?18:cfg.h0,gm=Math.floor(clamp(dayFrac(),0,1)*240),h1=(h0+Math.floor(gm/60))%24,m1=gm%60,rh=document.querySelector(".r-head");if(rh){rh.textContent="";const bb=document.createElement("b");bb.textContent="搬運單";rh.append(bb,`Porter Man HK · ${String(h0).padStart(2,"0")}:00–${String(h1).padStart(2,"0")}:${String(m1).padStart(2,"0")}`)}}
   const ol=$("rItems");ol.textContent="";
   const addLi=(main,sub,amt)=>{const li=document.createElement("li");const a=document.createElement("span");a.textContent=main;if(sub){const sm=document.createElement("small");sm.textContent=sub;a.append(document.createElement("br"),sm)}li.append(a);if(amt!=null){const b=document.createElement("b");b.textContent=amt;li.append(b)}ol.append(li)};
   for(const it of items.slice(0,7))addLi(`${it.vip?"VIP · ":""}${it.c} ${it.cn}`,`${it.from} → ${it.to}${it.failed?" · failed":it.ok?"":" · late"}${it.mult>1?` · ×${it.mult}`:""}`,it.amt.toLocaleString("en-HK"));
@@ -2339,6 +2344,7 @@ function updatePlayer(dt){
   const p=player;
   if(countdown>0){p.speed=0;return}
   if(p.stun>0){p.stun-=dt;p.speed=0;return}
+  if(!run.moved&&Math.abs(p.speed)>25)run.moved=true;
   const tl=LV("turbo"),ge=1+.06*GR("engine"),vd=vehDef();let MAX=330*(1+.12*tl)*ge*vd.max,acc=360*(1+.15*tl)*ge*vd.acc;
   if(boost>0){MAX=Math.max(MAX,440*(1+.06*tl));acc*=1.6}
   if(nitroT>0){MAX=540;acc=1200}
@@ -2478,7 +2484,7 @@ const NETS={kind:null,ready:false,lobby:null,room:null,code:null,me:{},peers:[],
 let netTried=false;
 async function netInit(){if(netTried)return;netTried=true;
   try{if(window.claude&&window.claude.use){const r=await window.claude.use("room");if(r){NETS.kind="claude";NETS.lobby=r}}}catch(e){}
-  if(!NETS.kind&&LBC)NETS.kind="supa";NETS.ready=true;if(!$("pane-race").hidden)renderRace()}
+  if(!NETS.kind&&LBC)NETS.kind="supa";NETS.ready=true;if(state==="menu")renderRaceCard();if(!$("pane-race").hidden)renderRace()}
 function myName(){return cleanName(save.name)||("Porter"+NETS.myId.slice(-3).toUpperCase())}
 async function netJoin(code){code=String(code||"").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,8);if(code.length<4){NETS.err="Room codes are 4 to 8 letters or numbers.";renderRace();return}
   await netLeave();NETS.code=code;NETS.err="";NETS.me={v:1,nm:myName(),col:0,stt:"lobby",x:0,y:0,a:0,m:0,d:0,seed:0,t0:0,j:Date.now()};
@@ -2505,7 +2511,11 @@ function raceCfg(){const r=mulberry32(raceSeed()),ok=LOCS.map((L,i)=>i).filter(i
 function raceStart(){const seed=1+Math.floor(Math.random()*2e9),t0=Date.now()+6000;NETS.race={seed,t0};netSet({stt:"race",seed,t0,m:0,d:0});$("menu").hidden=true;startGame("race")}
 function renderRace(){const box=$("raceBody");if(!box)return;box.textContent="";const note=t=>{const d=document.createElement("div");d.className="note";d.textContent=t;box.append(d);return d};
   if(!NETS.ready){note("Connecting…");netInit();return}
-  if(!NETS.kind){note("Live races need a shared connection. On the Claude link they work for people you share the game with who are signed in to Claude. On itch.io they work once the free Supabase database from the setup guide is connected.");note("Meanwhile, challenge friends with the Daily Challenge: your score link now includes your ghost van, so friends race your actual run.");return}
+  if(!NETS.kind){const w=document.createElement("div");w.className="raceroom";w.innerHTML='<h3 class="soonh"></h3><p class="note"></p><p class="note"></p><div class="btnrow"><button class="btn" id="rcDaily" type="button"></button></div>';
+    w.querySelector(".soonh").textContent=TR("Live races are coming soon","即時賽車快將推出");
+    const ps=w.querySelectorAll("p");ps[0].textContent=TR("Soon you'll be able to make a room, share a code and race up to 8 friends on the same orders.","之後可以開房、分享號碼,同最多8個朋友即時鬥快。");
+    ps[1].textContent=TR("Until then, race a friend's ghost: play today's Daily Challenge, tap Copy my score, and send them the link. Their game shows your van driving your exact run.","而家可以玩每日挑戰,複製成績連結俾朋友,佢哋會見到你嘅影子車同佢鬥快。");
+    const b=w.querySelector("#rcDaily");b.textContent=TR("Play today's Daily Challenge","玩今日挑戰");b.addEventListener("click",()=>openBrief("daily",0));box.append(w);return}
   if(!NETS.code){const w=document.createElement("div");w.className="raceroom";w.innerHTML='<div class="lbname"><label for="rcName">Your name</label><input id="rcName" maxlength="16" placeholder="e.g. Ah Wing"></div><div class="btnrow"><button class="btn" id="rcNew" type="button">Create a room</button></div><div class="lbname"><label for="rcCode">Or join with a code</label><input id="rcCode" maxlength="8" placeholder="ABCD" style="text-transform:uppercase;width:120px"><button class="sbtn" id="rcJoin" type="button">Join</button></div>';box.append(w);
     $("rcName").value=save.name||"";const sv=()=>{const n=cleanName($("rcName").value);if(n){save.name=n;persist()}};
     $("rcNew").addEventListener("click",()=>{sv();const c=Array.from({length:4},()=>"abcdefghjkmnpqrstuvwxyz23456789"[Math.floor(Math.random()*31)]).join("");netJoin(c)});
@@ -2518,7 +2528,7 @@ function renderRace(){const box=$("raceBody");if(!box)return;box.textContent="";
   const go=$("rcGo");if(amHost){go.textContent=ps.length>1?`Start the race (${ps.length} players)`:"Start (waiting for friends is better)";go.addEventListener("click",raceStart)}else{go.textContent="Waiting for the host to start";go.disabled=true}
   $("rcCopy").addEventListener("click",()=>{const t=`Race me in Porter Man Hong Kong! Room ${NETS.code.toUpperCase()}: ${SHARE_URL}#race-${NETS.code}`;try{navigator.clipboard.writeText(t).then(()=>{$("rcCopy").textContent="Copied"},()=>{})}catch(e){}});
   $("rcLeave").addEventListener("click",()=>{netLeave().then(renderRace)});if(NETS.err)note(NETS.err);
-  note(NETS.kind==="claude"?"Friends need this game's link shared with them in Claude, and must be signed in.":"Connected through your Supabase project.")}
+  note(TR("Send the invite link to friends. Everyone in the room starts together when the host presses Start.","分享邀請連結,房主開始後大家一齊出發。"))}
 /* rival vans in the world */
 let rivalMeshes=[];
 function buildRivals(){for(let i=0;i<8;i++){const g=new THREE.Group();const m=new THREE.Mesh(vanBodyGeo(C(RCOL[i]),C("#f4efe4")),new THREE.MeshLambertMaterial({vertexColors:true,transparent:true,opacity:.85,emissive:C(RCOL[i]).multiplyScalar(.15)}));g.add(m);
@@ -2545,7 +2555,7 @@ function renderSettingsPanel(){const b=$("setBody");b.textContent="";const sec=t
   setRow(g,TR("Clip recorder","自動錄影"),save.clips!==false,()=>{save.clips=save.clips===false;persist();if(save.clips===false)recStop();renderSettingsPanel()});
   const c=sec(TR("Accessibility","無障礙"));setRow(c,TR("Colour-blind markers","色盲模式"),!!save.cb,()=>{save.cb=!save.cb;persist();renderSettingsPanel()});setRow(c,TR("Driving assist","駕駛輔助"),!!save.assist,()=>{save.assist=!save.assist;persist();renderSettingsPanel()});setRow(c,TR("Calm mode (no shake or flashes)","平靜模式"),!!save.calm,()=>{save.calm=!save.calm;if(save.calm){save.fx=false;save.shake=false}persist();renderSettingsPanel()});
   const n=document.createElement("div");n.className="note";n.textContent=TR("Colour-blind markers use blue for pick-ups and orange for drops, with ▲ and ■ symbols. Driving assist adds steering help, gentle auto-braking before walls, calmer traffic and 15% more time.","色盲模式用藍色代表上貨、橙色代表送貨。駕駛輔助會幫你轉彎、撞牆前自動減速,交通較慢,時間多15%。");b.append(n);
-  const l=sec(TR("Language","語言"));for(const [k,t] of [["en","English"],["zh","繁體中文"]]){const btn=document.createElement("button");btn.type="button";btn.className="tog";btn.setAttribute("aria-pressed",(save.lang||"en")===k?"true":"false");btn.textContent=t;btn.addEventListener("click",()=>{save.lang=k;persist();applyLang();renderSettingsPanel();renderHub()});l.append(btn)}
+  const l=sec(TR("Language","語言"));for(const [k,t] of [["en","English"],["zh","繁體中文"]]){const btn=document.createElement("button");btn.type="button";btn.className="tog";btn.setAttribute("aria-pressed",(save.lang||"en")===k?"true":"false");btn.textContent=t;btn.addEventListener("click",()=>{const was=save.lang;save.lang=k;if(k==="zh"&&was!=="zh"&&save.voice===undefined)save.voice=true;persist();applyLang();renderSettingsPanel();renderHub();if(k==="zh")speakCn("歡迎返嚟,搬運俠")});l.append(btn)}
   const k=sec(TR("Keyboard","鍵盤"));const m=Object.assign({},KDEF,save.keys||{});for(const a2 in KNAMES){const btn=document.createElement("button");btn.type="button";btn.className="tog";btn.textContent=remapWait===a2?TR(`${KNAMES[a2]}: press a key…`,"請按新的鍵…"):`${KNAMES[a2]}: ${keyLabel(m[a2])}`;btn.addEventListener("click",()=>{remapWait=a2;renderSettingsPanel()});k.append(btn)}
   const rb=document.createElement("button");rb.type="button";rb.className="tog";rb.textContent=TR("Reset keys","重設按鍵");rb.addEventListener("click",()=>{save.keys={};buildKeys();persist();renderSettingsPanel()});k.append(rb)}
 /* language */
@@ -2811,21 +2821,25 @@ $("shareBtn").addEventListener("click",()=>{
 
 /* ================= hub ================= */
 let briefSel=null;
+const HOWTO_EN='<span class="desk"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> or <kbd>WASD</kbd> drive · <kbd>Space</kbd> handbrake · <kbd>H</kbd> horn · <kbd>N</kbd> nitro · <kbd>C</kbd> camera · <kbd>P</kbd> pause · <kbd>F</kbd> photo mode · <kbd>R</kbd> save a clip · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> pick orders · <kbd>B</kbd> music · <kbd>M</kbd> mute.<br></span>Pick up at the blue beam, deliver to the pink one, and choose a Mega Upgrade every few deliveries. Chain near misses, drifts, jumps and shortcuts into combos. Hidden around the city: 30 golden egg tarts and 10 lost cats.';
+function renderRaceCard(){const on=!!NETS.kind,c=$("mRace");if(!c)return;c.classList.toggle("soon",!on);$("raceNote").textContent=on?TR("Up to 8 players","最多8人"):TR("Coming soon","快將推出");$("raceDesc").textContent=on?TR("Race friends in real time on the same orders. Share a room code and go.","同朋友即時鬥快,同一批訂單。分享房間號碼就開始。"):TR("Race friends in real time on the same orders. Coming soon: for now, send a Daily Challenge link and friends race your ghost.","即時賽車快將推出。而家可以分享每日挑戰連結,俾朋友同你嘅影子車鬥快。")}
 function showPane(p){for(const id of ["play","levels","brief","missions","garage","company","badges","lb","season","race"])$("pane-"+id).hidden=id!==p;const tab=(p==="levels"||p==="brief")?"play":p;document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.tab===tab?"true":"false"))}
 function renderHub(){
   ensureDaily();
   const L=plLevel(),rk=rankOf(L),cur=save.xp-xpFor(L),need=xpFor(L+1)-xpFor(L);
   $("rankCn").textContent=rk[0];$("rankEn").textContent=rk[1];$("plv").textContent=L;$("xpbar").style.width=Math.min(100,cur/need*100)+"%";
-  $("xptxt").textContent=`${cur.toLocaleString("en-HK")} / ${need.toLocaleString("en-HK")} XP to level ${L+1}`;
-  $("wallet").textContent=save.wallet.toLocaleString("en-HK");$("streakDays").textContent=`${save.streakDays}-day streak`;
+  $("xptxt").textContent=TR(`${cur.toLocaleString("en-HK")} / ${need.toLocaleString("en-HK")} XP to level ${L+1}`,`${cur.toLocaleString("en-HK")} / ${need.toLocaleString("en-HK")} 經驗升到 ${L+1} 級`);
+  $("wallet").textContent=save.wallet.toLocaleString("en-HK");$("streakDays").textContent=TR(`${save.streakDays}-day streak`,`連續 ${save.streakDays} 日`);$("lvWord").textContent=TR("Level","等級");$("walletWord").textContent=TR("Wallet","錢包");
   const c=claimable(),dot=$("mdot");dot.hidden=!c;dot.textContent=c;
   let nextI=LEVELS.findIndex((l,i)=>!((save.stars[i]||0)>=1));
   $("careerProg").textContent=`${totalStars()} / ${LEVELS.length*3} stars`+(nextI>=0?` · next: Night ${nextI+1}`:" · all nights cleared");
-  $("startHere").hidden=!!(save.tut||save.tutSkip||(save.stats.shifts||0)>0);
-  const dc=dailyCfg();$("dailyName").textContent=`Today: ${dc.name}. Same orders for every player.`;
-  $("dailyBest").textContent=save.daily.best?`Today's best ${fmtHK(save.daily.best)} ${starStr(dc.goal.stars.filter(s=>save.daily.best>=s).length)}`:"Not played yet today";
-  $("freeBest").textContent=save.bestFree?`Best ${fmtHK(save.bestFree)}`:"No goals, just money";$("dayBest").textContent=save.bestDay?`Best ${fmtHK(save.bestDay)}`:"New: daytime city";$("careerDesc").textContent=`${LEVELS.length} nights across Hong Kong with a story, a rival and a twist each night. Earn up to 3 stars to unlock the next.`;
-  $("rankEn").textContent=rk[1]+(save.title?` · ${save.title}`:"");
+  $("startHere").hidden=!!(save.tut||(save.stars[0]||0)>0||(save.stats.deliveries||0)>=5);$("startHere").querySelector("b").textContent=TR("New here? Start with the tutorial","新手?由教學開始");$("startHere").querySelector(".shtxt span").textContent=TR("Two minutes. It teaches driving, drifting and deliveries, and pays you HK$500.","兩分鐘學識駕駛、甩尾同送貨,完成有HK$500。");$("shTut").textContent=TR("Start the tutorial","開始教學");$("shNight").textContent=TR("Skip to Night 1","直接玩第一晚");renderRaceCard();
+  const dc=dailyCfg();$("dailyName").textContent=TR(`Today: ${dc.name}. Same orders for every player.`,`今日:${dc.cn||dc.name}。所有玩家同一批訂單。`);
+  $("dailyBest").textContent=save.daily.best?`${TR("Today's best","今日最佳")} ${fmtHK(save.daily.best)} ${starStr(dc.goal.stars.filter(s=>save.daily.best>=s).length)}`:save.daily.plays?TR(`Played today · no score yet`,"今日玩過 · 未有分數"):TR("Not played yet today","今日未玩");
+  $("freeBest").textContent=save.bestFree?`${TR("Best","最佳")} ${fmtHK(save.bestFree)}`:TR("No goals, just money","冇目標,淨係賺錢");$("dayBest").textContent=save.bestDay?`${TR("Best","最佳")} ${fmtHK(save.bestDay)}`:TR("New: daytime city","新:日間城市");$("careerDesc").textContent=TR(`${LEVELS.length} nights across Hong Kong with a story, a rival and a twist each night. Earn up to 3 stars to unlock the next.`,`${LEVELS.length}晚,每晚有故事、對手同唔同挑戰。攞星解鎖下一晚。`);
+  $("padNote").textContent=TR("Game controllers work too: plug one in and press any button.","亦支援遊戲手掣:接駁後按任何掣。");
+  $("howto").innerHTML=save.lang==="zh"?'<span class="desk"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 或 <kbd>WASD</kbd> 駕駛 · <kbd>Space</kbd> 手掣甩尾 · <kbd>H</kbd> 響號 · <kbd>N</kbd> 氮氣 · <kbd>C</kbd> 鏡頭 · <kbd>P</kbd> 暫停 · <kbd>F</kbd> 影相 · <kbd>R</kbd> 錄影 · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 揀單 · <kbd>B</kbd> 音樂 · <kbd>M</kbd> 靜音<br></span>去藍色光柱上貨,粉紅色光柱送貨,每送幾張單揀一個升級。連續險過、甩尾、飛車同抄捷徑有連環獎金。城市入面收埋咗30個金蛋撻同10隻走失貓。':HOWTO_EN;
+  $("rankEn").textContent=(save.lang==="zh"?"":rk[1])+(save.title?` · ${save.title}`:"");
   renderLevels();renderMissions();renderGarage();renderBadges();renderVehicles();renderRecords();renderEvent();renderSettings();renderCompany();renderFriend();renderSeason();renderCosmetics();renderDepots();renderCollection();
 }
 function renderLevels(){
@@ -2937,7 +2951,7 @@ function storyLines(i){return (i===0?PROLOGUE:[]).concat(SCENES[i]||[])}
 $("bonusBtn").addEventListener("click",()=>{if(save.daily.bonus||!save.daily.ms.every(m=>m.claimed))return;save.daily.bonus=true;save.wallet+=1000;addXP(300);coin();checkBadges(null,0);persist();renderHub()});
 $("againBtn").addEventListener("click",()=>{if(run.mode==="race"){netSet({stt:"lobby"});toHub("race");renderRace();return}startGame(run.mode,run.idx)});
 $("nextBtn").addEventListener("click",()=>startGame("career",run.idx+1));
-$("hubBtn").addEventListener("click",()=>{if(run.mode==="race")netSet({stt:"lobby"});toHub(run.mode==="career"?"levels":run.mode==="race"?"race":"play");if(run.mode==="race")renderRace()});
+$("hubBtn").addEventListener("click",()=>{if(run.mode==="race")netSet({stt:"lobby"});toHub(run.mode==="race"?"race":"play");if(run.mode==="race")renderRace()});
 /* ================= online leaderboard (Supabase, itch.io build) ================= */
 const LBC=(window.PMHK_LB&&window.PMHK_LB.url&&window.PMHK_LB.key)?{url:String(window.PMHK_LB.url).replace(/\/$/,""),key:String(window.PMHK_LB.key)}:null;
 let lbMode="daily";
@@ -2956,7 +2970,7 @@ async function renderLB(){
   const list=$("lbList"),note=$("lbNote");$("lbName").value=save.name||"";
   $("lbDaily").setAttribute("aria-pressed",lbMode==="daily"?"true":"false");$("lbFree").setAttribute("aria-pressed",lbMode==="free"?"true":"false");
   list.textContent="";
-  if(!LBC){note.textContent="The online leaderboard runs on the itch.io version once it's connected to a free Supabase database. Your personal records are in the Badges tab.";return}
+  if(!LBC){note.textContent=TR("Online rankings are coming soon. Your personal records are in the Badges tab, and the Daily Challenge lets you compare scores with friends by link.","網上排行榜快將推出。個人紀錄喺徽章頁,每日挑戰可以用連結同朋友比分數。");return}
   note.textContent="Loading…";
   try{const rows=await lbFetch(lbMode);list.textContent="";
     rows.forEach((r,i)=>{const li=document.createElement("li");if(save.name&&r.name===save.name)li.className="me";const a=document.createElement("b");a.textContent="#"+(i+1);const b=document.createElement("span");b.textContent=r.name;const c=document.createElement("span");c.textContent=fmtHK(r.score);li.append(a,b,c);list.append(li)});
@@ -2988,12 +3002,12 @@ function renderRecords(){
 function renderEvent(){
   ensureWeekly();const ev=curWeek().ev,w=save.weekly,el=$("eventCard"),pct=Math.min(1,w.prog/ev.goal);
   el.innerHTML='<div class="ecn"></div><div class="emain"><b></b><span class="ed"></span><div class="pb"><i></i></div><span class="ep"></span></div><div class="eside"><span class="sw"></span><small></small></div>';
-  el.querySelector(".ecn").textContent=ev.c;el.querySelector("b").textContent=`This week: ${ev.n}`;el.querySelector(".ed").textContent=ev.d+" Free Shifts get this week's twist.";
+  el.querySelector(".ecn").textContent=ev.c;el.querySelector("b").textContent=TR(`This week: ${ev.n}`,`本週:${ev.c}`);el.querySelector(".ed").textContent=save.lang==="zh"?`本週目標:${ev.k==="money"?fmtHK(ev.goal):ev.goal}${({money:"",deliveries:" 張單",near:" 次險過",lai:" 封利是",comboMax:" 連環"})[ev.k]||""}。自由更會有本週特別玩法。`:ev.d+" Free Shifts get this week's twist.";
   el.querySelector(".pb i").style.width=pct*100+"%";
-  el.querySelector(".ep").textContent=w.claimed?"Complete! Paint unlocked in the garage.":`${ev.k==="money"?fmtHK(w.prog):Math.round(w.prog)} / ${ev.k==="money"?fmtHK(ev.goal):ev.goal}`;
-  el.querySelector(".sw").style.background=`linear-gradient(180deg,${ev.paint.roof} 0 32%,${ev.paint.body} 32%)`;el.querySelector("small").textContent=`Reward: ${ev.paint.c} ${ev.paint.n} paint`;
+  el.querySelector(".ep").textContent=w.claimed?TR("Complete! Paint unlocked in the garage.","完成!新車身已解鎖。"):`${ev.k==="money"?fmtHK(w.prog):Math.round(w.prog)} / ${ev.k==="money"?fmtHK(ev.goal):ev.goal}`;
+  el.querySelector(".sw").style.background=`linear-gradient(180deg,${ev.paint.roof} 0 32%,${ev.paint.body} 32%)`;el.querySelector("small").textContent=TR(`Reward: ${ev.paint.c} ${ev.paint.n} paint`,`獎勵:${ev.paint.c}車身`);
 }
-function renderSettings(){const m=$("tMusic");m.setAttribute("aria-pressed",mus.on?"true":"false");m.textContent=`Music: ${mus.on?"on":"off"}`;const t=$("tTilt");t.setAttribute("aria-pressed",tilt.on?"true":"false");t.textContent=`Tilt steering: ${tilt.on?"on":"off"}`}
+function renderSettings(){const m=$("tMusic");m.setAttribute("aria-pressed",mus.on?"true":"false");m.textContent=`${TR("Music","音樂")}: ${mus.on?TR("on","開"):TR("off","關")}`;const t=$("tTilt");t.setAttribute("aria-pressed",tilt.on?"true":"false");t.textContent=`${TR("Tilt steering","傾斜轉向")}: ${tilt.on?TR("on","開"):TR("off","關")}`}
 function renderCompany(){
   const fl=save.fleet,p=fleetPending();$("coDrivers").textContent=fl.drivers;$("coRate").textContent=fmtHK(fleetRate());$("coPend").textContent=fmtHK(p);
   const cb=$("coCollect");cb.disabled=p<=0;cb.textContent=p>0?`Collect ${fmtHK(p)}`:"Nothing to collect yet";
@@ -3016,7 +3030,7 @@ $("tSet").addEventListener("click",()=>{renderSettingsPanel();$("setModal").hidd
 $("setClose").addEventListener("click",()=>{remapWait=null;$("setModal").hidden=true;$("tSet").focus()});
 $("tTut").addEventListener("click",()=>startGame("tutorial"));
 $("shTut").addEventListener("click",()=>startGame("tutorial"));
-$("shNight").addEventListener("click",()=>{save.tutSkip=1;persist();openBrief("career",0)});
+$("shNight").addEventListener("click",()=>openBrief("career",0));
 $("tTilt").addEventListener("click",()=>setTilt(!tilt.on));
 let scFmt="post";function scRender(){scCanvas=scFmt==="story"?storyCanvas():scoreCanvas();$("scImg").src=scCanvas.toDataURL("image/png");$("scPost").setAttribute("aria-pressed",scFmt==="post"?"true":"false");$("scStory").setAttribute("aria-pressed",scFmt==="story"?"true":"false")}
 $("scPost").addEventListener("click",()=>{scFmt="post";scRender()});$("scStory").addEventListener("click",()=>{scFmt="story";scRender()});
