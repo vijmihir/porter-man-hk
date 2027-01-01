@@ -686,7 +686,7 @@ const isWaterRow=y=>y>=34&&y<=39;
     [37,42,4,"h"],[61,66,5,"h"],[3,6,49,"v"],[10,13,71,"v"],[29,34,30,"h"]];
   for(const [a,b,c,o] of ALLEYS){const cells=[];for(let i=a;i<=b;i++)cells.push(o==="h"?[i,c]:[c,i]);if(cells.every(([x,y])=>{const t=tileAt(x,y);return t===0||t===2}))for(const [x,y] of cells)setT(x,y,6)}
   const HILL=[[51,60,51,63],[51,63,62,63],[62,63,62,67],[47,67,62,67],[47,67,47,71],[47,71,58,71]];
-  for(const [x0,y0,x1,y1] of HILL)for(let y=Math.min(y0,y1);y<=Math.max(y0,y1);y++)for(let x=Math.min(x0,x1);x<=Math.max(x0,x1);x++)setT(x,y,9);
+  for(const [x0,y0,x1,y1] of HILL){const hz=y0===y1;for(let y=Math.min(y0,y1);y<=Math.max(y0,y1)+1;y++)for(let x=Math.min(x0,x1);x<=Math.max(x0,x1)+1;x++){if(hz&&y>y0+1)continue;if(!hz&&x>x0+1)continue;setT(x,y,9)}}
 })();
 const HKN=[[60,0],[63,12],[64,12],[67,24],[68,24],[71,36],[72,36],[74,46]];
 function hillH(y){if(y<=60)return 0;for(let i=1;i<HKN.length;i++){const [y1,h1]=HKN[i],[y0,h0]=HKN[i-1];if(y<=y1)return h0+(h1-h0)*(y-y0)/(y1-y0)}return 46}
@@ -2242,7 +2242,7 @@ function startGame(mode,idx){
   run.rival=mode==="career"&&RIVAL_NIGHTS.includes(run.idx)?{v:Math.round(run.goal.stars[1]*1.08)}:null;
   run.title=mode==="career"?`NIGHT ${run.idx+1} · ${LEVELS[run.idx].n.toUpperCase()}`:dc?`DAILY · ${dc.name.toUpperCase()}`:mode==="day"?"DAY SHIFT · 日更":mode==="race"?"LIVE RACE · 鬥快":mode==="tutorial"?"TUTORIAL · 學師":"FREE SHIFT · "+curWeek().ev.n.toUpperCase();
   let s=LOCS[cfg.start]||LOCS[11];if(cfg.area==="kowloon"&&s.ty>=20)s=LOCS[6];if(cfg.area==="island"&&s.ty<20)s=LOCS[11];
-  player.x=s.wx;player.y=s.wy;player.a=0;player.speed=0;player.cool=0;player.ghost=0;player.air=0;player.vz=0;player.gear=0;player.stun=0;player.copCd=4;endPursuit();combo.n=0;combo.t=0;combo.bank=0;$("combo").hidden=true;slowmo=0;susp.p=susp.r=susp.y=susp.pv=susp.rv=susp.yv=0;player.lastTile=tileAt(s.tx,s.ty);
+  player.x=s.wx;player.y=s.wy;player.a=0;player.speed=0;player.cool=0;player.ghost=0;player.air=0;player.vz=0;player.gear=0;player.stun=0;player.steerS=0;player.thr=0;player.stopT=0;player.copCd=4;endPursuit();combo.n=0;combo.t=0;combo.bank=0;$("combo").hidden=true;slowmo=0;susp.p=susp.r=susp.y=susp.pv=susp.rv=susp.yv=0;player.lastTile=tileAt(s.tx,s.ty);
   placeBlocks(cfg.blocks||0);
   lvl={};if(GR("nitro"))lvl.nitro=1;shiftLen=cfg.shift;setVehicleModel();applyPaint();offers=null;$("offers").hidden=true;$("jobBody").hidden=false;drift.t=0;drift.slip=0;debris.length=0;smokeParts.length=0;player.camCool=0;ghostRec=[];ghostPlay=ghostKey()&&save.ghosts[ghostKey()]||null;startMusic();
   populate();run.moved=false;
@@ -2334,9 +2334,37 @@ function crash(impact,x,y){
   else float(x,y,"BUMP","#ffd27a");
 }
 function nearMiss(v){run.st.near++;nearTotal+=5;setMoney(money+5);float(v.x,v.y,"NEAR MISS +5","#9fe8ff");tone(1200,.08,"triangle",.05);comboAdd("NEAR MISS",8)}
+/* ================= driving feel: all the tuning numbers in one place =================
+   The three to try first if it feels off:
+     turnHigh   lower = calmer at speed, higher = twitchier
+     steerRise  lower = smoother, lazier steering; higher = snappier
+     scrapeAngle higher = more wall contacts count as harmless scrapes */
+const DRIVE={
+  turnLow:2.8,      // turn rate (radians/second) at low speed, for tight corners and parking
+  turnHigh:1.3,     // turn rate at top speed: gentler, so the van doesn't swing into the kerb
+  turnFadeAt:330,   // speed at which the turn rate has eased all the way down to turnHigh
+  hbTurn:1.35,      // handbrake multiplies the turn rate by this, so drifts still swing the tail
+  steerRise:5,      // how fast steering builds to full lock (lock per second); keys no longer snap
+  steerFall:9,      // how fast steering returns to straight when you let go (self-centring)
+  scrapeAngle:.55,  // hits shallower than this (radians, about 31 degrees) slide along the wall
+  scrapeKeep:.985,  // share of speed kept per 1/60 s while scraping a wall
+  scrapeAlign:2.6,  // how quickly a scrape turns the van parallel to the wall (radians/second)
+  crashSpeed:175,   // only head-on hits faster than this damage cargo and bounce you back
+  hitbox:.88,       // collision box as a share of the van's size: a little forgiving
+  lookahead:5,      // extra camera look-ahead at top speed, so you see the edge before you reach it
+  turnLook:2.2,     // camera aims this far into the turn while you steer
+  camLag:4,         // how quickly the camera swings round behind the van (lower = lazier)
+  deadzone:.08,     // small stick, tilt and touch movements below this are ignored
+  throttleRise:5,   // how fast the throttle opens when you press gas (per second): a soft start, not a jolt
+  coastBrake:210,   // engine braking when you let go of the gas (speed lost per second)
+  reverseAfter:.25, // seconds you must be stopped with brake held before the van reverses
+  cornerSlip:6,     // when the van's corner clips a kerb corner, ease it sideways up to this many pixels instead of stopping dead
+  assistScrape:.2,  // with Driving assist on, walls up to this much steeper (radians) still count as harmless scrapes
+  bumpSpeed:150     // traffic bumps slower than this (closing speed) are a gentle nudge: no damage, no bounce
+};
 function blockedAt(x,y,a){
   const c=Math.cos(a),s=Math.sin(a);
-  const vdb=vehDef(),hb=vdb.hb,mg=vdb.m;for(const o of [-hb,hb]){const cx=x+c*o,cy=y+s*o;for(const [px,py] of [[cx-mg,cy-mg],[cx+mg,cy-mg],[cx-mg,cy+mg],[cx+mg,cy+mg]])if(!drivable(Math.floor(px/T),Math.floor(py/T)))return true}
+  const vdb=vehDef(),hb=vdb.hb*DRIVE.hitbox,mg=vdb.m*DRIVE.hitbox;for(const o of [-hb,hb]){const cx=x+c*o,cy=y+s*o;for(const [px,py] of [[cx-mg,cy-mg],[cx+mg,cy-mg],[cx-mg,cy+mg],[cx+mg,cy+mg]])if(!drivable(Math.floor(px/T),Math.floor(py/T)))return true}
   return false;
 }
 let lastDistrict="";
@@ -2348,22 +2376,31 @@ function updatePlayer(dt){
   const tl=LV("turbo"),ge=1+.06*GR("engine"),vd=vehDef();let MAX=330*(1+.12*tl)*ge*vd.max,acc=360*(1+.15*tl)*ge*vd.acc;
   if(boost>0){MAX=Math.max(MAX,440*(1+.06*tl));acc*=1.6}
   if(nitroT>0){MAX=540;acc=1200}
-  const ty=LV("tyres"),rainPen=rain?(ty>=2?1:ty===1?.9:.8):1,turnMul=(1+.15*ty)*rainPen*(1+.08*GR("grip"))*vd.turn*(save.assist?1.12:1);
+  const ty=LV("tyres"),rainPen=rain?(ty>=2?1:ty===1?.9:.8):1,turnMul=(1+.15*ty)*rainPen*(1+.08*GR("grip"))*vd.turn;
   if(save.assist&&Math.abs(p.speed)>200){const c0=Math.cos(p.a),s0=Math.sin(p.a);if(blockedAt(p.x+c0*Math.sign(p.speed)*60,p.y+s0*Math.sign(p.speed)*60,p.a))p.speed*=Math.pow(.25,dt)}
-  const steer=clamp((keys.right?1:0)-(keys.left?1:0)+pad.steer+tilt.steer+tpad.steer,-1,1),UP=keys.up||pad.up,DN=keys.down||pad.down,HB=keys.brake||pad.brake;
-  if(UP||nitroT>0){p.speed+=(p.speed<0?620:acc)*dt}
-  else if(DN){p.speed-=(p.speed>0?(rain&&ty<2?420:640):220)*dt}
-  else{const f=(rain&&ty<2?90:150)*dt;p.speed=Math.abs(p.speed)<f?0:p.speed-Math.sign(p.speed)*f}
+  const dz=v=>Math.abs(v)<DRIVE.deadzone?0:(v-Math.sign(v)*DRIVE.deadzone)/(1-DRIVE.deadzone);
+  const steerIn=clamp((keys.right?1:0)-(keys.left?1:0)+dz(pad.steer)+dz(tilt.steer)+dz(tpad.steer),-1,1),UP=keys.up||pad.up,DN=keys.down||pad.down,HB=keys.brake||pad.brake;
+  {const cur=p.steerS||0,toward=Math.abs(steerIn)>Math.abs(cur)&&Math.sign(steerIn||cur)===Math.sign(cur||steerIn),rate=toward?DRIVE.steerRise*(HB?1.6:1):DRIVE.steerFall;p.steerS=cur+clamp(steerIn-cur,-rate*dt,rate*dt)}
+  const steer=p.steerS;
+  p.thr=UP||nitroT>0?Math.min(1,(p.thr||0)+DRIVE.throttleRise*dt):0;
+  if(UP||nitroT>0){p.speed+=(p.speed<0?620:acc*(.35+.65*p.thr))*dt;p.stopT=0}
+  else if(DN){if(p.speed>5){p.speed-=(rain&&ty<2?420:640)*dt;if(p.speed<0)p.speed=0;p.stopT=0}else{p.stopT=(p.stopT||0)+dt;if(p.stopT>=DRIVE.reverseAfter||p.speed<0)p.speed-=220*dt;else p.speed=0}}
+  else{p.stopT=0;const f=(rain&&ty<2?DRIVE.coastBrake*.6:DRIVE.coastBrake)*dt;p.speed=Math.abs(p.speed)<f?0:p.speed-Math.sign(p.speed)*f}
   const drifting=HB&&Math.abs(steer)>.3&&Math.abs(p.speed)>140&&countdown<=0;
   if(HB)p.speed*=Math.pow(drifting?.6:(rain&&ty<2?.25:.08),dt);
   if(p.speed>MAX)p.speed=Math.max(MAX,p.speed-320*dt);
   if(p.speed<-130)p.speed=-130;
   run.st.topSpeed=Math.max(run.st.topSpeed||0,Math.abs(p.speed)*.3);
-  const turn=steer*(HB?3.6:2.7)*turnMul*dt*clamp(Math.abs(p.speed)/110,0,1)*Math.sign(p.speed||1);
-  if(turn&&!blockedAt(p.x,p.y,p.a+turn))p.a+=turn*(p.air>0?.35:1);
+  const sp01=clamp(Math.abs(p.speed)/DRIVE.turnFadeAt,0,1),rate=DRIVE.turnLow+(DRIVE.turnHigh-DRIVE.turnLow)*sp01*sp01*(3-2*sp01);
+  const turn=steer*rate*(HB?DRIVE.hbTurn:1)*turnMul*(save.assist?1.12-.12*sp01:1)*dt*clamp(Math.abs(p.speed)/90,0,1)*Math.sign(p.speed||1)*(p.air>0?.35:1);
+  if(turn){if(!blockedAt(p.x,p.y,p.a+turn))p.a+=turn;else if(!blockedAt(p.x,p.y,p.a+turn*.4))p.a+=turn*.4}
   const c=Math.cos(p.a),s=Math.sin(p.a);
-  const nx=p.x+c*p.speed*dt;if(!blockedAt(nx,p.y,p.a))p.x=nx;else wallHit();
-  const ny=p.y+s*p.speed*dt;if(!blockedAt(p.x,ny,p.a))p.y=ny;else wallHit();
+  const ox=p.x,oy=p.y,mx=c*p.speed*dt,my=s*p.speed*dt,nx=ox+mx;let hitX=false,hitY=false;if(!blockedAt(nx,p.y,p.a))p.x=nx;else hitX=true;
+  const ny=p.y+my;if(!blockedAt(p.x,ny,p.a))p.y=ny;else hitY=true;
+  if(hitX&&hitY||(hitX||hitY)&&(hitX?Math.abs(c):Math.abs(s))>=Math.sin(DRIVE.scrapeAngle)){
+    /* clipped a corner: slide the van sideways round it rather than stopping dead */
+    let ok=false;for(let o=1.5;o<=DRIVE.cornerSlip&&!ok;o+=1.5)for(const sg of [1,-1]){const qx=ox+mx-s*o*sg,qy=oy+my+c*o*sg;if(!blockedAt(qx,qy,p.a)){p.x=qx;p.y=qy;p.speed*=.992;ok=true;hitX=hitY=false;break}}}
+  if(hitX||hitY)wallContact(hitX,hitY,c,s,dt);
   if(gust.t>0){const gx=p.x+gust.vx*dt,gy=p.y+gust.vy*dt;if(!blockedAt(gx,p.y,p.a))p.x=gx;if(!blockedAt(p.x,gy,p.a))p.y=gy}
   if(drifting){drift.t+=dt;drift.slip+=(steer*.42*Math.sign(p.speed)-drift.slip)*Math.min(1,dt*6);drift.smoke-=dt;if(drift.smoke<=0){drift.smoke=.035;emitSmoke()}drift.snd-=dt;if(drift.snd<=0){drift.snd=.16;noise(.16,.045,2200)}}
   else{if(drift.t>.6){const v=Math.round(drift.t*14);setMoney(money+v);run.st.drift+=drift.t;run.st.driftMax=Math.max(run.st.driftMax||0,drift.t);float(p.x,p.y,`DRIFT ${drift.t.toFixed(1)}s +HK$${v}`,"#d39bff",true);comboAdd("DRIFT",v);if(drift.t>1.1){const bt=Math.min(2.4,drift.t*.75);if(boost<bt)boost=bt;run.st.dboost=(run.st.dboost||0)+1;whoosh();toastMsg("甩尾加速","DRIFT BOOST",900)}}drift.t=0;drift.slip+=(0-drift.slip)*Math.min(1,dt*6)}
@@ -2387,7 +2424,7 @@ function updatePlayer(dt){
     if(hit&&!(p.ghost>0||v.yield>0)){
       const px2=p.x+hit.wx*hit.pen,py2=p.y+hit.wy*hit.pen;if(!blockedAt(px2,py2,p.a)){p.x=px2;p.y=py2}
       const [vx,vy]=DIRS[v.dir];const rel=-((c*p.speed-vx*v.speed)*hit.wx+(s*p.speed-vy*v.speed)*hit.wy);
-      if(rel>55){crash(rel,(p.x+v.x)/2,(p.y+v.y)/2);p.speed*=-.3;v.speed*=.2}else p.speed*=.9;
+      if(rel>DRIVE.bumpSpeed){crash(rel,(p.x+v.x)/2,(p.y+v.y)/2);p.speed*=-.3;v.speed*=.2}else if(rel>0)p.speed*=.55;
     }else if(!hit&&minD<R+9&&Math.abs(p.speed)>210&&v.nm<=0&&p.cool<=0&&p.ghost<=0){v.nm=4;nearMiss(v)}
   }
   const tx=Math.floor(p.x/T),tyy=Math.floor(p.y/T),tt=tileAt(tx,tyy);
@@ -2405,7 +2442,13 @@ function updatePlayer(dt){
   if(engGain&&!muted){const sp=Math.abs(p.speed),GE=[0,95,180,265,350,460,9999];let g=0;while(sp>GE[g+1])g++;const rpm=(sp-GE[g])/(GE[g+1]-GE[g]);if(g!==p.gear){if(g>(p.gear||0))noise(.06,.05,600);p.gear=g}
     const f=(42+rpm*68+g*7)*(nitroT>0?1.25:1)*(p.air>0?1.15:1);engOsc.frequency.setTargetAtTime(f,ac.currentTime,.04);engOsc2.frequency.setTargetAtTime(f/2,ac.currentTime,.04);engLP.frequency.value=260+rpm*420+(UP?160:0);engGain.gain.value=.02+Math.min(1,sp/330)*.03+(UP?.012:0)}else if(engGain)engGain.gain.value=0;
 }
-function wallHit(){const p=player;if(Math.abs(p.speed)>150&&p.cool<=0){crash(Math.abs(p.speed)*.8,p.x+Math.cos(p.a)*20,p.y+Math.sin(p.a)*20);p.speed*=-.3}else p.speed*=.85}
+function wallHit(){const p=player;if(Math.abs(p.speed)>DRIVE.crashSpeed&&p.cool<=0){crash(Math.abs(p.speed)*.8,p.x+Math.cos(p.a)*20,p.y+Math.sin(p.a)*20);p.speed*=-.25}else p.speed*=.5}
+/* shallow hits scrape along the wall and keep most of the speed; only near head-on hits count as crashes */
+function wallContact(hitX,hitY,c,s,dt){const p=player,fwd=Math.sign(p.speed)||1;
+  const into=hitX&&hitY?1:hitX?Math.abs(c):Math.abs(s),shallow=into<Math.sin(DRIVE.scrapeAngle+(save.assist?DRIVE.assistScrape:0));
+  if(shallow){p.speed*=Math.pow(DRIVE.scrapeKeep,dt*60);const along=hitX?Math.atan2(Math.sign(s*fwd)||1,0):Math.atan2(0,Math.sign(c*fwd)||1),want=fwd>0?along:along+Math.PI,d=angDiff(want,p.a),st=DRIVE.scrapeAlign*dt;if(!blockedAt(p.x,p.y,p.a+clamp(d,-st,st)))p.a+=clamp(d,-st,st);
+    p.scrapeT=(p.scrapeT||0)+dt;if(p.scrapeT>.12){p.scrapeT=0;if(Math.abs(p.speed)>60){noise(.08,.03,1800,0,"bandpass");if(Math.random()<.5)emitSmoke()}}run.st.scrapes=(run.st.scrapes||0)+dt}
+  else{wallHit();run.st.wallHits=(run.st.wallHits||0)+1}}
 function doHorn(){
   if(state!=="play")return;
   if(LV("horn")){airHorn();let n=0;const c=Math.cos(player.a),s=Math.sin(player.a);
@@ -2684,14 +2727,14 @@ function syncScene(dt){
 function updateCamera(dt){
   if(state==="photo"){photoCamera(dt);return}
   if(state==="play"||state==="upgrade"||state==="ride"){
-    const p=player;camA+=angDiff(p.a,camA)*Math.min(1,dt*4);
-    const tall=VW<VH;let back=camMode?17:(tall?15:12.5);const hgt=camMode?(tall?34:28):(tall?8.6:6.8),lk=camMode?3:7;
+    const p=player;camA+=angDiff(p.a,camA)*Math.min(1,dt*DRIVE.camLag);
+    const tall=VW<VH;let back=camMode?17:(tall?15:12.5);const hgt=camMode?(tall?34:28):(tall?8.6:6.8),lk=camMode?3:7+clamp(Math.abs(player.speed)/330,0,1)*DRIVE.lookahead;
     const fx=Math.cos(camA),fz=Math.sin(camA),px=p.x*K,pz=p.y*K,pe=elevAt(p.x,p.y);
     if(!camMode){for(let b=back;b>3;b-=1.5){back=b;const t=tileAt(Math.floor((px-fx*b)/S),Math.floor((pz-fz*b)/S));if(t!==0)break}}
     camPos.set(px-fx*back,hgt+pe+(p.air||0)*.6,pz-fz*back);
     camera.position.lerp(camPos,1-Math.exp(-dt*6));
     if(shake>0&&save.shake!==false&&!save.calm){camera.position.x+=(Math.random()-.5)*shake;camera.position.y+=(Math.random()-.5)*shake*.6}
-    look.set(px+fx*lk,1.4+pe+(p.air||0)*.8,pz+fz*lk);camera.lookAt(look);
+    {const tl=camMode?0:(p.steerS||0)*DRIVE.turnLook*clamp(Math.abs(p.speed)/150,0,1);look.set(px+fx*lk-fz*tl,1.4+pe+(p.air||0)*.8,pz+fz*lk+fx*tl);camera.lookAt(look)}
     const tf=62+Math.min(10,Math.abs(p.speed)/330*7)+(nitroT>0?10:boost>0?4:0);fov+=(tf-fov)*Math.min(1,dt*3);camera.fov=fov;camera.updateProjectionMatrix();
   }else{
     const a=time*.05,cx=50*S,cz=37*S;camera.position.set(cx+Math.cos(a)*175,70,cz+Math.sin(a)*175);camera.lookAt(cx,12,cz);
