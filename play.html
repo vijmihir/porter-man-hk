@@ -151,7 +151,15 @@ kbd{font-family:var(--f-ui);font-weight:700;font-size:13px;padding:1px 6px;borde
 .tb.on{background:rgba(63,227,255,.3);border-color:var(--cyan)}
 .tb.gas{width:86px;height:86px;background:rgba(255,201,60,.22);border-color:var(--amber);font-size:15px}
 .tb.brk{font-size:13px}
-.tb.sm{width:50px;height:50px;font-size:12px;font-family:var(--f-cn)}
+.tb.sm{width:52px;height:52px;font-size:11px;letter-spacing:.04em}
+.tb.drift{width:58px;height:58px;font-size:11px;border-color:#c56bff;background:rgba(197,107,255,.2)}
+.pcol2{display:flex;flex-direction:column;gap:10px;align-items:center}
+.lcol{display:flex;flex-direction:column;gap:10px;align-items:flex-start}.srow{display:flex;gap:10px;align-items:center}
+.steer{pointer-events:auto;position:relative;display:block;width:min(48vw,300px);height:96px;border-radius:48px;border:2px solid rgba(255,255,255,.22);background:rgba(13,14,23,.6);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-sizing:border-box;color:rgba(244,239,228,.55);font-family:var(--f-display);font-size:20px;overflow:hidden}
+.steer .sl,.steer .sr{position:absolute;top:50%;transform:translateY(-50%);line-height:1}.steer .sl{left:16px}.steer .sr{right:16px}
+.steer .slbl{position:absolute;left:0;right:0;bottom:7px;text-align:center;font-size:10px;letter-spacing:.14em;opacity:.6}
+.steer i{position:absolute;top:50%;left:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:rgba(63,227,255,.25);border:2px solid var(--cyan);box-shadow:0 0 14px rgba(63,227,255,.4);transition:transform .12s;pointer-events:none}
+.steer.on i{transition:none;background:rgba(63,227,255,.4)}
 .tb.nosb{width:58px;height:58px;font-size:13px;border-color:#5ab8ff;background:rgba(90,184,255,.2)}
 .hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(26px + env(safe-area-inset-bottom,0px));width:max-content;max-width:min(460px,calc(100% - 32px));padding:10px 14px;font-size:17px;line-height:1.3;text-align:center;pointer-events:none}
 .hint .cn{color:var(--amber)}
@@ -270,7 +278,7 @@ h4.sec{font-family:var(--f-display);font-weight:400;font-size:16px;letter-spacin
 .lblist li span:last-child{color:var(--amber);font-weight:700}
 .lblist li.me{background:rgba(255,201,60,.12);outline:1px solid rgba(255,201,60,.45)}
 .touch .grp.mid{flex-direction:column;gap:8px;align-items:center}
-@media (max-width:480px){.tb{width:64px;height:64px}.tb.gas{width:76px;height:76px}.tb.sm{width:46px;height:46px}.tb.nosb{width:50px;height:50px}.touch .grp{gap:8px}.tab{padding:10px 10px 8px;font-size:13px}.speedo{display:none}}
+@media (max-width:480px){.tb{width:62px;height:62px}.tb.gas{width:80px;height:80px}.tb.sm{width:44px;height:44px}.tb.nosb{width:48px;height:48px}.tb.drift{width:54px;height:54px}.steer{width:46vw;height:86px}.touch .grp{gap:8px}.tab{padding:10px 10px 8px;font-size:13px}.speedo{display:none}}
 @media (pointer:coarse){.desk{display:none}}
 @media (max-width:720px){.modes{grid-template-columns:1fr}.mode{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center}.mode .mcn{grid-row:span 2;font-size:26px}.mode .d,.mode em{grid-column:1/-1}.pane{padding:14px}.hubtop{padding:12px 14px}.cards.four{grid-template-columns:1fr}.mrow{grid-template-columns:1fr}.mrow .rw{grid-row:auto;grid-column:1;flex-direction:row;align-items:center;justify-content:space-between}}
 
@@ -327,7 +335,8 @@ h4.sec{font-family:var(--f-display);font-weight:400;font-size:16px;letter-spacin
 .scbox img{width:100%;max-width:400px;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 @media (max-width:720px){.event{grid-template-columns:1fr}.event .eside{flex-direction:row;max-width:none}.co{grid-template-columns:1fr 1fr 1fr}.costat b{font-size:18px}}
 @media (max-width:900px){.card.wide{grid-template-columns:auto minmax(0,1fr)}.receipt{grid-column:1/-1}}
-@media (pointer:coarse){.touch{display:flex}.keys.desk{display:none}.hint{bottom:calc(126px + env(safe-area-inset-bottom,0px))}.speedo{bottom:calc(112px + env(safe-area-inset-bottom,0px))}.speedo b{font-size:30px}}
+@media (pointer:coarse) and (max-height:520px){.hint{bottom:calc(104px + env(safe-area-inset-bottom,0px))!important;max-width:min(360px,calc(100% - 340px))!important;font-size:14px}.speedo{display:none!important}.steer{height:80px}.tb.gas{width:78px;height:78px}}
+@media (pointer:coarse){.touch{display:flex}.keys.desk{display:none}.hint{bottom:calc(178px + env(safe-area-inset-bottom,0px))}.speedo{bottom:calc(164px + env(safe-area-inset-bottom,0px))}.speedo b{font-size:30px}}
 @media (max-width:720px){
   .hud{grid-template-columns:1fr auto;grid-template-areas:"job job" "stats map";gap:8px}
   #mini{width:112px;height:auto}
@@ -578,9 +587,9 @@ h4.sec{font-family:var(--f-display);font-weight:400;font-size:16px;letter-spacin
 <div class="overlay" id="scModal" hidden><div class="panel scbox"><div class="settings"><button class="tog" id="scPost" type="button" aria-pressed="true">Post 4:5</button><button class="tog" id="scStory" type="button" aria-pressed="false">Story 9:16</button></div><img id="scImg" alt="Your score card"><div class="btnrow"><button class="btn" id="scSave" type="button">Save image</button><button class="btn ghost" id="scClose" type="button">Close</button></div><div class="note" id="scNote"></div></div></div>
 
 <div class="touch" id="touch" hidden>
-  <div class="grp"><button class="tb" data-k="left" aria-label="Steer left">◀</button><button class="tb" data-k="right" aria-label="Steer right">▶</button></div>
-  <div class="grp mid"><button class="tb nosb" data-k="nos" id="nosBtn" aria-label="Nitro" hidden>NOS</button><button class="tb sm" data-k="horn" aria-label="Horn">喇叭</button><button class="tb sm" data-k="cam" aria-label="Change camera">視角</button></div>
-  <div class="grp"><button class="tb brk" data-k="down" aria-label="Brake">BRAKE</button><button class="tb gas" data-k="up" aria-label="Accelerate">GAS</button></div>
+  <div class="lcol"><div class="srow"><button class="tb sm" data-k="horn" aria-label="Horn">HORN</button><button class="tb sm" data-k="cam" aria-label="Change camera">CAM</button><button class="tb nosb" data-k="nos" id="nosBtn" aria-label="Nitro" hidden>NOS</button></div>
+  <div class="steer" id="steerPad" role="slider" aria-label="Steering: touch and slide left or right" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0"><span class="sl" aria-hidden="true">◀</span><span class="slbl" aria-hidden="true">STEER</span><span class="sr" aria-hidden="true">▶</span><i id="steerKnob"></i></div></div>
+  <div class="grp pedals"><div class="pcol2"><button class="tb drift" data-k="brake" aria-label="Handbrake and drift">DRIFT</button><button class="tb brk" data-k="down" aria-label="Brake and reverse">BRAKE</button></div><button class="tb gas" data-k="up" aria-label="Accelerate">GAS</button></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -1798,7 +1807,7 @@ function pollPad(){
     if(e.b&&state==="menu")showPane("play");
   }
 }
-const tilt={on:false,steer:0,seen:false};
+const tilt={on:false,steer:0,seen:false};const tpad={steer:0,id:null};
 function tiltHandler(e){tilt.seen=true;if(!tilt.on){tilt.steer=0;return}const ang=(screen.orientation&&screen.orientation.angle)||0;let v=ang===90?e.beta:(ang===270||ang===-90)?-e.beta:e.gamma;let st=clamp((v||0)/22,-1,1);if(Math.abs(st)<.12)st=0;tilt.steer=st}
 async function setTilt(on){
   if(on){try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function"){const r=await DeviceOrientationEvent.requestPermission();if(r!=="granted")throw new Error("denied")}
@@ -2183,7 +2192,7 @@ function renderChips(){const el=$("chips");el.textContent="";for(const u of UPG)
 /* ================= game flow ================= */
 function startGame(mode,idx){
   mode=mode||"free";
-  initAudio();if(ac&&ac.state==="suspended")ac.resume();
+  unlockAudio();
   ensureDaily();ensureWeekly();
   run={mode,idx:idx||0,rng:mode==="daily"?mulberry32(todaySeed()*7+1):mode==="race"?mulberry32(raceSeed()):null,st:{deliveries:0,lai:0,near:0,harbour:0,vip:0,perfect:0,streakMax:0,topSpeed:0,tea:0,upgrades:0,crashes:0,parcels:0,starsGained:0,drift:0,alleys:0,fines:0,specials:0,cakes:0,chases:0},notified:{}};
   const dc=mode==="daily"?dailyCfg():null;
@@ -2299,7 +2308,7 @@ function updatePlayer(dt){
   if(nitroT>0){MAX=540;acc=1200}
   const ty=LV("tyres"),rainPen=rain?(ty>=2?1:ty===1?.9:.8):1,turnMul=(1+.15*ty)*rainPen*(1+.08*GR("grip"))*vd.turn*(save.assist?1.12:1);
   if(save.assist&&Math.abs(p.speed)>200){const c0=Math.cos(p.a),s0=Math.sin(p.a);if(blockedAt(p.x+c0*Math.sign(p.speed)*60,p.y+s0*Math.sign(p.speed)*60,p.a))p.speed*=Math.pow(.25,dt)}
-  const steer=clamp((keys.right?1:0)-(keys.left?1:0)+pad.steer+tilt.steer,-1,1),UP=keys.up||pad.up,DN=keys.down||pad.down,HB=keys.brake||pad.brake;
+  const steer=clamp((keys.right?1:0)-(keys.left?1:0)+pad.steer+tilt.steer+tpad.steer,-1,1),UP=keys.up||pad.up,DN=keys.down||pad.down,HB=keys.brake||pad.brake;
   if(UP||nitroT>0){p.speed+=(p.speed<0?620:acc)*dt}
   else if(DN){p.speed-=(p.speed>0?(rain&&ty<2?420:640):220)*dt}
   else{const f=(rain&&ty<2?90:150)*dt;p.speed=Math.abs(p.speed)<f?0:p.speed-Math.sign(p.speed)*f}
@@ -2509,17 +2518,17 @@ const I18N=[["[data-tab=play]","Play","開始"],["[data-tab=missions]","Missions
  ["#mCareer b","Career","職業生涯"],["#mDaily b","Daily Challenge","每日挑戰"],["#mFree b","Free Shift","自由更"],["#mDay b","Day Shift","日更"],["#mRace b","Live Race","即時賽車"],["#mFree .d","The classic 5-minute shift from sunset to night, with rush hour and rain.","經典五分鐘夜更:由日落做到夜晚,有繁忙時間同落雨。"],["#mDay .d","Morning in the city: school runs, office water and dim sum, 6 a.m. to 10 a.m.","朝早六點到十點:送學生飯盒、蒸餾水同早茶點心。"],["#mRace .d","Race friends in real time on the same orders. Share a room code and go.","同朋友即時鬥快,同一批訂單。分享房間號碼就開始。"],
  ["#tTut","How to play · tutorial","教學"],["#tSet","Settings","設定"],["#bStart","Start shift","開工"],["#bBack","← Back","← 返回"],["#lvBack","← Back","← 返回"],["#hubBtn","Menu","主選單"],["#shareBtn","Copy my score","複製成績"],["#cardBtn","Score card","成績卡"],["#clipBtn","Save last clip","儲存片段"],
  ["#pResume","Resume","繼續"],["#pPhoto","Photo mode","影相模式"],["#pClip","Save clip","儲存片段"],["#pQuit","Quit shift","收工"],["#phShot","Take photo","影相"],["#phExit","Back","返回"],["#stSkip","Skip","略過"],["#setClose","Done","完成"],
- [".touch [data-k=up]","GAS","油"],[".touch [data-k=down]","BRAKE","煞車"]];
+ [".touch [data-k=up]","GAS","油"],[".touch [data-k=down]","BRAKE","煞車"],[".touch [data-k=brake]","DRIFT","甩尾"],[".touch [data-k=horn]","HORN","喇叭"],[".touch [data-k=cam]","CAM","視角"]];
 function applyLang(){for(const [sel,en,zh] of I18N){for(const el of document.querySelectorAll(sel)){const txt=save.lang==="zh"?zh:en,tn=[...el.childNodes].find(n=>n.nodeType===3);if(el.children.length&&tn)tn.nodeValue=txt;else el.textContent=txt}}document.documentElement.lang=save.lang==="zh"?"zh-Hant-HK":"en"}
 /* tutorial */
 const tut={step:0,t:0,turn:0,horn:0,cam:0,a0:0};
 const TUT=[
  [()=>COARSE?TR("Hold <b>GAS</b> to drive forward.","按住 <b>油</b> 向前行。"):TR("Hold <kbd>↑</kbd> or <kbd>W</kbd> to drive forward.","按住 <kbd>↑</kbd> 或 <kbd>W</kbd> 向前行。"),()=>Math.abs(player.speed)>150],
- [()=>COARSE?TR("Steer with <b>◀</b> and <b>▶</b>. Take a few turns.","用 <b>◀</b> <b>▶</b> 轉彎,試幾次。"):TR("Steer with <kbd>←</kbd> <kbd>→</kbd> (or <kbd>A</kbd> <kbd>D</kbd>). Take a few turns.","用 <kbd>←</kbd> <kbd>→</kbd> 轉彎,試幾次。"),()=>tut.turn>3],
+ [()=>COARSE?TR("Touch the <b>STEER</b> pad and slide left or right. Take a few turns.","按住 <b>STEER</b> 向左右滑動轉彎,試幾次。"):TR("Steer with <kbd>←</kbd> <kbd>→</kbd> (or <kbd>A</kbd> <kbd>D</kbd>). Take a few turns.","用 <kbd>←</kbd> <kbd>→</kbd> 轉彎,試幾次。"),()=>tut.turn>3],
  [()=>TR("Follow the arrow and dotted line to the <b style='color:var(--cyan)'>blue beam</b>, then stop inside the ring to load.","跟住箭咀同虛線去<b style='color:var(--cyan)'>藍色光柱</b>,喺圈入面停車上貨。"),()=>job&&job.stage!=="pickup"],
  [()=>TR("Now deliver to the <b style='color:var(--pink)'>pink beam</b> before the timer runs out. Crashes damage the cargo.","而家去<b style='color:var(--pink)'>粉紅色光柱</b>送貨,唔好撞車。"),()=>deliveries>=1],
  [()=>TR("Pick your next order: press <b>1</b>, <b>2</b> or <b>3</b>, or tap one. Special orders pay more.","揀下一張單:按 <b>1</b> <b>2</b> <b>3</b> 或者點一下。"),()=>!!job],
- [()=>COARSE?TR("Drift: at speed, hold <b>BRAKE</b> and steer, then let go for a boost. (Or use the handbrake on a keyboard.)","高速時轉彎同煞車就可以甩尾。"):TR("Drift: at speed, hold <kbd>Space</kbd> while steering, then let go for a <b>drift boost</b>.","甩尾:高速時按住 <kbd>Space</kbd> 再轉彎,放手就加速。"),()=>run.st.drift>1||run.st.dboost>=1||tut.t>25],
+ [()=>COARSE?TR("Drift: at speed, hold <b>DRIFT</b> while steering, then let go for a boost.","甩尾:高速時按住 <b>DRIFT</b> 再轉彎,放手就加速。"):TR("Drift: at speed, hold <kbd>Space</kbd> while steering, then let go for a <b>drift boost</b>.","甩尾:高速時按住 <kbd>Space</kbd> 再轉彎,放手就加速。"),()=>run.st.drift>1||run.st.dboost>=1||tut.t>25],
  [()=>TR("Honk the horn ("+(COARSE?"喇叭":"<kbd>H</kbd>")+") and switch the camera ("+(COARSE?"視角":"<kbd>C</kbd>")+").","響號同轉鏡頭試吓。"),()=>tut.horn&&tut.cam],
  [()=>TR("Red packets <span class='cn'>利是</span> are cash, milk tea <span class='cn'>奶茶</span> is a speed boost. Chain stunts for a <b>combo</b>. You're ready!","利是係錢,奶茶加速,連續特技有連環獎金。你準備好喇!"),()=>tut.t>6]];
 function tutTick(dt){tut.t+=dt;tut.turn+=Math.abs(angDiff(player.a,tut.a0));tut.a0=player.a;const s=TUT[tut.step];if(!s)return;
@@ -2722,8 +2731,23 @@ addEventListener("keydown",e=>{
   if(e.code==="KeyR"&&!e.repeat)saveClip(null);
 });
 addEventListener("keyup",e=>{const k=KMAP[e.code];if(k)keys[k]=false});
-addEventListener("blur",()=>{for(const k in keys)keys[k]=false});
-document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="play")setPaused(true)});
+addEventListener("blur",()=>{for(const k in keys)keys[k]=false;tpad.steer=0});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="play")setPaused(true);if(!document.hidden&&ac&&ac.state!=="running"&&audioUnlocked)ac.resume().catch(()=>{})});
+/* phones block web audio until a tap unlocks it, and iPhones mute it with the ring switch unless an audio element is playing */
+let audioUnlocked=false;
+function unlockAudio(){initAudio();if(!ac)return;try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(_){}
+  if(ac.state!=="running")ac.resume().catch(()=>{});
+  try{const bb=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=bb;s.connect(ac.destination);s.start(0)}catch(_){}
+  if(!unlockAudio.el){try{const a=new Audio("data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==");a.loop=true;a.setAttribute("playsinline","");a.setAttribute("x-webkit-airplay","deny");a.preload="auto";unlockAudio.el=a}catch(_){}}
+  if(unlockAudio.el&&unlockAudio.el.paused)unlockAudio.el.play().catch(()=>{});
+  startMusic();audioUnlocked=ac.state==="running";}
+for(const ev of ["pointerdown","touchend","click","keydown"])addEventListener(ev,unlockAudio,{capture:true,passive:true});
+{const sp=$("steerPad"),kn=$("steerKnob");
+  const upd=e=>{const r=sp.getBoundingClientRect(),half=r.width/2-34;let v=(e.clientX-(r.left+r.width/2))/Math.max(40,half);v=clamp(v,-1,1);const a=Math.abs(v);tpad.steer=a<.1?0:Math.sign(v)*Math.min(1,(a-.1)/.75);kn.style.transform=`translateX(${v*half}px)`;sp.setAttribute("aria-valuenow",tpad.steer.toFixed(2))};
+  const end=e=>{if(e&&tpad.id!==null&&e.pointerId!==tpad.id)return;tpad.id=null;tpad.steer=0;kn.style.transform="";sp.classList.remove("on");sp.setAttribute("aria-valuenow","0")};
+  sp.addEventListener("pointerdown",e=>{e.preventDefault();tpad.id=e.pointerId;try{sp.setPointerCapture(e.pointerId)}catch(_){}sp.classList.add("on");if(paused)setPaused(false);upd(e)});
+  sp.addEventListener("pointermove",e=>{if(e.pointerId===tpad.id)upd(e)});
+  for(const ev of ["pointerup","pointercancel","lostpointercapture"])sp.addEventListener(ev,end);sp.addEventListener("contextmenu",e=>e.preventDefault())}
 document.querySelectorAll(".tb").forEach(b=>{
   const k=b.dataset.k;
   const on=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add("on");if(paused)setPaused(false);
