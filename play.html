@@ -83,6 +83,8 @@ canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block;backgrou
 .speedo span{font-size:13px;color:var(--muted);letter-spacing:.1em}
 .toast{position:fixed;left:50%;top:36%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;opacity:0;transition:opacity .35s;width:max-content;max-width:calc(100% - 32px)}
 .toast.show{opacity:1}
+.toast{background:rgba(11,12,19,.5);padding:6px 16px 8px;border-radius:14px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+
 .toast .t-cn{font-family:var(--f-cn);font-weight:900;font-size:46px;color:var(--pink);text-shadow:0 0 18px rgba(255,61,127,.7),0 0 2px #fff;line-height:1.1}
 .toast .t-en{font-family:var(--f-display);font-size:16px;letter-spacing:.12em;color:var(--ink);margin-top:4px;text-shadow:0 2px 8px #000}
 .overlay{z-index:5;position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:radial-gradient(ellipse at 50% 40%,rgba(11,12,19,.35),rgba(11,12,19,.88));overflow:auto;touch-action:pan-y}
@@ -390,6 +392,35 @@ h4.sec{font-family:var(--f-display);font-weight:400;font-size:16px;letter-spacin
 .tstep{font-family:var(--f-display);font-size:12px;color:var(--amber);margin-right:4px}
 @media (prefers-reduced-motion:reduce){.tsign,.tgo{animation:none}}
 @media (prefers-reduced-motion:reduce){.vsign,.timer.late,.ucard{animation:none}}
+@media (max-width:720px),(pointer:coarse) and (max-height:520px){
+ .hud{gap:6px;padding-top:calc(6px + env(safe-area-inset-top,0px))}
+ .job{padding:6px 10px 7px}
+ .stage{font-size:11px;padding:2px 6px 1px}
+ .timer{font-size:18px}
+ .cargo{font-size:15px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .cargo .cn{font-size:13px}
+ .frag{font-size:11px}
+ .route{font-size:13px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .meta{margin-top:4px;font-size:12px;gap:8px}
+ .stats{padding:6px 10px 7px;gap:8px;max-width:calc(100vw - 140px)}
+ #recBtn{display:none}
+ .pbtn{width:30px;height:30px;font-size:11px;margin-top:0}
+ .money{font-size:20px}.money small{font-size:12px}
+ .sub{font-size:12px;margin-top:2px}
+ .streak{font-size:11px;margin-top:2px}.streak:not(.hot){display:none}
+ .wx{font-size:11px;margin-left:0}
+ .goalhud,.camhud{font-size:12px;margin-top:2px;line-height:1.25}
+ .chips{display:none}
+ .nos{margin-top:3px}
+ #mini{width:96px}
+ .mapwrap{padding:3px}
+ .toast{top:37%}
+ .combo{top:calc(206px + env(safe-area-inset-top,0px))!important}
+ .hint{font-size:14px;padding:8px 12px}
+ .toast .t-cn{font-size:28px}
+ .toast .t-en{font-size:12px;letter-spacing:.08em}
+}
+@media (pointer:coarse) and (max-height:520px){.toast{top:47%}.toast .t-cn{font-size:24px}.toast .t-en{font-size:11px}.combo{top:calc(116px + env(safe-area-inset-top,0px))!important}.hud{grid-template-columns:1fr minmax(0,380px) 1fr}}
 </style>
 
 <canvas id="game" aria-label="Hong Kong delivery driving game in 3D"></canvas>
