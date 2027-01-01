@@ -357,6 +357,8 @@ h4.sec{font-family:var(--f-display);font-weight:400;font-size:16px;letter-spacin
 }
 
 .modes{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.starthere{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;justify-content:space-between;padding:16px 18px;margin-bottom:14px;border-radius:12px;border:2px solid var(--amber);background:linear-gradient(120deg,rgba(255,201,60,.16),rgba(255,201,60,.04));box-shadow:0 0 24px rgba(255,201,60,.18)}
+.starthere .shtxt{display:grid;gap:4px;min-width:0;flex:1 1 260px}.starthere b{font-family:var(--f-display);font-weight:400;font-size:20px;color:var(--amber)}.starthere span{font-size:16px;color:var(--ink);opacity:.85}.starthere .btnrow{margin:0}
 @media (max-width:720px){.modes{grid-template-columns:1fr}}
 .mode.day .mcn{color:#ff9a3c;text-shadow:0 0 12px rgba(255,154,60,.45)}
 .mode.race .mcn{color:#5dff8a;text-shadow:0 0 12px rgba(93,255,138,.45)}
@@ -388,6 +390,7 @@ h4.sec{font-family:var(--f-display);font-weight:400;font-size:16px;letter-spacin
 .tsign{font-family:var(--f-cn);font-weight:900;font-size:clamp(60px,14vw,130px);letter-spacing:.08em;color:var(--pink);padding:6px 22px;border:3px solid var(--pink);border-radius:12px;box-shadow:0 0 30px rgba(255,61,127,.6),inset 0 0 20px rgba(255,61,127,.35);text-shadow:0 0 18px rgba(255,61,127,.95),0 0 3px #fff;animation:flick 4s infinite}
 .title h1{font-size:clamp(40px,9vw,80px)}
 .tsub{font-family:var(--f-display);font-size:14px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.tgo.loading{animation:none;color:var(--muted)}
 .tgo{margin-top:22px;font-family:var(--f-display);font-size:18px;color:var(--amber);animation:blink 1.4s steps(2) infinite}
 .tstep{font-family:var(--f-display);font-size:12px;color:var(--amber);margin-right:4px}
 @media (prefers-reduced-motion:reduce){.tsign,.tgo{animation:none}}
@@ -455,7 +458,7 @@ h4.sec{font-family:var(--f-display);font-weight:400;font-size:16px;letter-spacin
 
 <div class="toast" id="toast"><div class="t-cn" id="toastCn"></div><div class="t-en" id="toastEn"></div></div>
 
-<div class="overlay hub" id="menu">
+<div class="overlay hub" id="menu" style="visibility:hidden">
   <div class="hubwrap">
     <header class="panel hubtop">
       <div class="brand"><div class="vsign sm" aria-hidden="true">香港搬運</div><h1>Porter Man<span>Hong Kong</span></h1></div>
@@ -478,9 +481,10 @@ h4.sec{font-family:var(--f-display);font-weight:400;font-size:16px;letter-spacin
     </nav>
     <section class="panel pane" id="pane-play">
       <div class="friend" id="friend" hidden></div>
+      <div class="starthere" id="startHere" hidden><div class="shtxt"><b>New here? Start with the tutorial</b><span>Two minutes. It teaches driving, drifting and deliveries, and pays you HK$500.</span></div><div class="btnrow"><button class="btn" id="shTut" type="button">Start the tutorial</button><button class="btn ghost" id="shNight" type="button">Skip to Night 1</button></div></div>
       <div class="modes">
         <button class="mode career" id="mCareer" type="button" disabled><span class="mcn">夜班</span><b>Career</b><span class="d" id="careerDesc">Nights across Hong Kong with a story, a rival and a twist each night. Earn up to 3 stars to unlock the next.</span><em id="careerProg"></em></button>
-        <button class="mode daily" id="mDaily" type="button" disabled><span class="mcn">每日挑戰</span><b>Daily Challenge</b><span class="d" id="dailyName"></span><em id="dailyBest"></em></button>
+        <button class="mode daily" id="mDaily" type="button" disabled><span class="mcn">每日挑戰</span><b>Daily Challenge</b><span class="d" id="dailyName">A new challenge every day, with the same orders for every player.</span><em id="dailyBest"></em></button>
         <button class="mode free" id="mFree" type="button" disabled><span class="mcn">自由</span><b>Free Shift</b><span class="d">The classic 5-minute shift from sunset to night, with rush hour and rain.</span><em id="freeBest"></em></button>
         <button class="mode day" id="mDay" type="button" disabled><span class="mcn">日更</span><b>Day Shift</b><span class="d">Morning in the city: school runs, office water and dim sum, 6 a.m. to 10 a.m.</span><em id="dayBest"></em></button>
         <button class="mode race" id="mRace" type="button" disabled><span class="mcn">鬥快</span><b>Live Race</b><span class="d">Race friends in real time on the same orders. Share a room code and go.</span><em id="raceNote">Up to 8 players</em></button>
@@ -569,7 +573,7 @@ h4.sec{font-family:var(--f-display);font-weight:400;font-size:16px;letter-spacin
 </div>
 
 <div class="overlay" id="setModal" hidden><div class="panel comic"><div class="panehead"><h2 id="setTitle">Settings · 設定</h2></div><div id="setBody"></div><div class="btnrow"><button class="btn" id="setClose" type="button">Done</button></div></div></div>
-<div class="overlay title" id="title" hidden><div class="tbox"><div class="tsign">香港搬運</div><h1>Porter Man<span>Hong Kong</span></h1><div class="tsub">Night shifts · ferries · police chases · live races</div><div class="tgo">Tap or press any key to start</div></div></div>
+<div class="overlay title" id="title"><div class="tbox"><div class="tsign">香港搬運</div><h1>Porter Man<span>Hong Kong</span></h1><div class="tsub">Night shifts · ferries · police chases · live races</div><div class="tgo loading" id="tgo">Building the city…</div></div></div>
 <div class="overlay" id="story" hidden><div class="panel comic"><div class="ctitle" id="stTitle"></div><div class="panels" id="panels"></div><div class="btnrow"><button class="btn" id="stNext" type="button">Next</button><button class="btn ghost" id="stSkip" type="button">Skip</button></div></div></div>
 <div class="overlay" id="up" hidden>
   <div class="upwrap">
@@ -628,8 +632,9 @@ h4.sec{font-family:var(--f-display);font-weight:400;font-size:16px;letter-spacin
 <script>
 (()=>{
 "use strict";
+addEventListener("error",()=>{const t=document.getElementById("title"),g=document.getElementById("tgo");if(t&&g&&g.classList.contains("loading")){t.hidden=true;document.getElementById("menu").style.visibility=""}});
 const $=id=>document.getElementById(id);
-if(!window.THREE){$("loadErr").hidden=false;$("loadState").textContent="3D isn't available on this device.";return}
+if(!window.THREE){$("title").hidden=true;$("menu").style.visibility="";$("loadErr").hidden=false;$("loadState").textContent="3D isn't available on this device.";return}
 const T=48,W=124,H=74,PW=86,WW=W*T,WH=H*T,K=1/8,S=T*K,OX=26,OY=14;
 const HR=[1,8,15,21,27,32,40,46,52,58];
 const VC=[1,9,23,27,35,43,51,59,67,75,83,91,99,107,115,121];
@@ -2566,9 +2571,9 @@ function tutTick(dt){tut.t+=dt;tut.turn+=Math.abs(angDiff(player.a,tut.a0));tut.
   if(s[1]()){tut.step++;tut.t=0;chime();if(tut.step>=TUT.length){save.tut=true;save.wallet+=500;checkBadges(null,0);persist();toastMsg("學師完成","TUTORIAL COMPLETE · +HK$500",2200);setTimeout(()=>{if(state==="play"&&run.mode==="tutorial"){shiftT=shiftLen}},2600);return}showTut()}}
 function showTut(){const s=TUT[tut.step];if(!s)return;showHint(`<span class="tstep">${tut.step+1} / ${TUT.length}</span> `+s[0](),0)}
 /* title screen */
-function showTitle(){const t=$("title");if(QUICK||!t){if(t)t.hidden=true;return}t.hidden=false;$("menu").style.visibility="hidden";const go=()=>{if(t.hidden)return;initAudio();if(ac&&ac.state==="suspended")ac.resume();startMusic();kaChing();setTimeout(()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.4,"triangle",.05,i*.07))},120);t.classList.add("out");$("menu").style.visibility="";setTimeout(()=>{t.hidden=true;$("mCareer").focus();if(!save.tut&&!(save.stats.shifts>0))tutPrompt()},500);removeEventListener("keydown",go);};
+function showTitle(){const t=$("title");if(QUICK||!t){if(t)t.hidden=true;$("menu").style.visibility="";return}t.hidden=false;$("menu").style.visibility="hidden";const tg=$("tgo");tg.classList.remove("loading");tg.textContent=COARSE?"Tap to start":"Tap or press any key to start";const go=()=>{if(t.hidden)return;initAudio();if(ac&&ac.state==="suspended")ac.resume();startMusic();kaChing();setTimeout(()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.4,"triangle",.05,i*.07))},120);t.classList.add("out");$("menu").style.visibility="";setTimeout(()=>{t.hidden=true;$("mCareer").focus();if(!save.tut&&!(save.stats.shifts>0))tutPrompt()},500);removeEventListener("keydown",go);};
   t.addEventListener("pointerdown",go);addEventListener("keydown",go)}
-function tutPrompt(){const f=$("friend");if(!f||friend)return;f.hidden=false;f.textContent="";const sp=document.createElement("span");sp.textContent=TR("New here? A 2-minute tutorial teaches the basics and pays HK$500.","新手?兩分鐘教學,完成有HK$500。");const b=document.createElement("button");b.className="sbtn";b.type="button";b.textContent=TR("Start the tutorial","開始教學");b.addEventListener("click",()=>{f.hidden=true;startGame("tutorial")});f.append(sp,b)}
+function tutPrompt(){return;const f=$("friend");if(!f||friend)return;f.hidden=false;f.textContent="";const sp=document.createElement("span");sp.textContent=TR("New here? A 2-minute tutorial teaches the basics and pays HK$500.","新手?兩分鐘教學,完成有HK$500。");const b=document.createElement("button");b.className="sbtn";b.type="button";b.textContent=TR("Start the tutorial","開始教學");b.addEventListener("click",()=>{f.hidden=true;startGame("tutorial")});f.append(sp,b)}
 
 /* ================= fireworks ================= */
 const FWC=[[1,.3,.5],[.3,.9,1],[1,.85,.3],[.5,1,.55],[.8,.45,1],[1,1,1]];
@@ -2816,6 +2821,7 @@ function renderHub(){
   const c=claimable(),dot=$("mdot");dot.hidden=!c;dot.textContent=c;
   let nextI=LEVELS.findIndex((l,i)=>!((save.stars[i]||0)>=1));
   $("careerProg").textContent=`${totalStars()} / ${LEVELS.length*3} stars`+(nextI>=0?` · next: Night ${nextI+1}`:" · all nights cleared");
+  $("startHere").hidden=!!(save.tut||save.tutSkip||(save.stats.shifts||0)>0);
   const dc=dailyCfg();$("dailyName").textContent=`Today: ${dc.name}. Same orders for every player.`;
   $("dailyBest").textContent=save.daily.best?`Today's best ${fmtHK(save.daily.best)} ${starStr(dc.goal.stars.filter(s=>save.daily.best>=s).length)}`:"Not played yet today";
   $("freeBest").textContent=save.bestFree?`Best ${fmtHK(save.bestFree)}`:"No goals, just money";$("dayBest").textContent=save.bestDay?`Best ${fmtHK(save.bestDay)}`:"New: daytime city";$("careerDesc").textContent=`${LEVELS.length} nights across Hong Kong with a story, a rival and a twist each night. Earn up to 3 stars to unlock the next.`;
@@ -3009,6 +3015,8 @@ $("tMusic").addEventListener("click",()=>{initAudio();startMusic();setMusic(!mus
 $("tSet").addEventListener("click",()=>{renderSettingsPanel();$("setModal").hidden=false;$("setClose").focus()});
 $("setClose").addEventListener("click",()=>{remapWait=null;$("setModal").hidden=true;$("tSet").focus()});
 $("tTut").addEventListener("click",()=>startGame("tutorial"));
+$("shTut").addEventListener("click",()=>startGame("tutorial"));
+$("shNight").addEventListener("click",()=>{save.tutSkip=1;persist();openBrief("career",0)});
 $("tTilt").addEventListener("click",()=>setTilt(!tilt.on));
 let scFmt="post";function scRender(){scCanvas=scFmt==="story"?storyCanvas():scoreCanvas();$("scImg").src=scCanvas.toDataURL("image/png");$("scPost").setAttribute("aria-pressed",scFmt==="post"?"true":"false");$("scStory").setAttribute("aria-pressed",scFmt==="story"?"true":"false")}
 $("scPost").addEventListener("click",()=>{scFmt="post";scRender()});$("scStory").addEventListener("click",()=>{scFmt="story";scRender()});

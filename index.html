@@ -64,18 +64,19 @@ section{padding-block:64px}
 .sh .cn{font-size:clamp(22px,3vw,30px);color:var(--pink);text-shadow:0 0 12px rgba(255,61,127,.45)}
 .sh p{flex-basis:100%;margin:2px 0 0;color:var(--muted);max-width:62ch}
 
-/* district railway line */
-.line{position:relative;display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:0;padding-top:8px}
-.line::before{content:"";position:absolute;left:4.5%;right:4.5%;top:22px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--kowloon) 0 27%,var(--island) 27% 45%,var(--peak) 45% 54%,var(--lantau) 54% 80%,var(--nt) 80% 100%)}
-.stn{position:relative;display:grid;justify-items:center;text-align:center;gap:6px;padding:0 4px}
-.stn i{width:22px;height:22px;border-radius:50%;background:var(--night);border:5px solid var(--ink);position:relative;z-index:1;margin-top:5px}
-.stn b{font-family:var(--f-cn);font-weight:900;font-size:19px;line-height:1.1;margin-top:6px}
-.stn span{font-size:15px;font-weight:700;letter-spacing:.03em;line-height:1.15}
-.stn small{font-size:14px;color:var(--muted);line-height:1.2}
-@media (max-width:900px){.line{grid-template-columns:1fr;gap:14px;padding-left:4px}.line::before{left:13px;right:auto;top:10px;bottom:10px;width:8px;height:auto;background:linear-gradient(180deg,var(--kowloon) 0 27%,var(--island) 27% 45%,var(--peak) 45% 54%,var(--lantau) 54% 80%,var(--nt) 80% 100%)}
-  .stn{grid-template-columns:26px auto 1fr;justify-items:start;text-align:left;align-items:center;gap:4px 14px}.stn i{margin:0}.stn b{margin:0}.stn small{grid-column:2/-1}}
-.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:26px;font-size:16px;color:var(--muted)}
-.legend span{display:inline-flex;align-items:center;gap:8px}.legend span::before{content:"";width:22px;height:6px;border-radius:3px;background:var(--c)}
+/* districts, grouped by region */
+.regions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.reg{background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:14px 14px 12px;min-width:0}
+.reg h3{margin:0 0 10px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-family:var(--f-display);font-weight:400;font-size:17px;color:var(--c)}
+.reg h3 .cn{font-size:19px;color:var(--ink)}
+.reg ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.reg li{display:grid;gap:1px;line-height:1.2}
+.reg li b{font-size:17px}.reg li b .cn{margin-right:6px;font-size:17px}
+.reg li small{font-size:14px;color:var(--muted)}
+.mapnote{margin-top:16px;font-size:15px;color:var(--muted)}
+@media (max-width:1000px){.regions{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){.regions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:400px){.regions{grid-template-columns:1fr}}
 
 /* order tickets */
 .tickets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
@@ -166,21 +167,15 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
 
 <main class="wrap">
   <section id="districts" aria-labelledby="d-h">
-    <div class="sh"><h2 id="d-h">One city, eleven stops</h2><span class="cn">全港送貨</span><p>Drive the whole map in one shift: across the harbour by tunnel, over the Tsing Ma Bridge to the airport, up the switchbacks to The Peak, and through Lion Rock to the New Territories.</p></div>
-    <div class="line" role="list">
-      <div class="stn" role="listitem"><i></i><b>深水埗</b><span>Sham Shui Po</span><small>Apliu Street stalls</small></div>
-      <div class="stn" role="listitem"><i></i><b>旺角</b><span>Mong Kok</span><small>Ladies' Market</small></div>
-      <div class="stn" role="listitem"><i></i><b>尖沙咀</b><span>Tsim Sha Tsui</span><small>Clock Tower, Star Ferry</small></div>
-      <div class="stn" role="listitem"><i></i><b>中環</b><span>Central</span><small>IFC, Lan Kwai Fong</small></div>
-      <div class="stn" role="listitem"><i></i><b>銅鑼灣</b><span>Causeway Bay</span><small>Times Square, trams</small></div>
-      <div class="stn" role="listitem"><i></i><b>山頂</b><span>The Peak</span><small>Hill roads, Peak Tram</small></div>
-      <div class="stn" role="listitem"><i></i><b>青馬</b><span>Tsing Ma</span><small>Suspension bridge</small></div>
-      <div class="stn" role="listitem"><i></i><b>機場</b><span>Airport</span><small>Planes taking off</small></div>
-      <div class="stn" role="listitem"><i></i><b>屯門</b><span>Tuen Mun</span><small>Gold Coast beach</small></div>
-      <div class="stn" role="listitem"><i></i><b>沙田</b><span>Sha Tin</span><small>Racecourse, temples</small></div>
-      <div class="stn" role="listitem"><i></i><b>大埔</b><span>Tai Po</span><small>Market town</small></div>
+    <div class="sh"><h2 id="d-h">Seventeen districts to deliver to</h2><span class="cn">全港送貨</span><p>Drive the whole city in one shift: across the harbour by tunnel, over the Tsing Ma Bridge to the airport, up the switchbacks to The Peak, and through Lion Rock to the New Territories.</p></div>
+    <div class="regions">
+      <div class="reg" style="--c:var(--kowloon)"><h3>Kowloon <span class="cn">九龍</span></h3><ul><li><b><span class="cn">深水埗</span>Sham Shui Po</b><small>Apliu Street, Golden Computer Centre</small></li><li><b><span class="cn">旺角</span>Mong Kok</b><small>Ladies' Market, Sneaker Street</small></li><li><b><span class="cn">油麻地</span>Yau Ma Tei</b><small>Temple Street, the Fruit Market</small></li><li><b><span class="cn">尖沙咀</span>Tsim Sha Tsui</b><small>Clock Tower, Star Ferry, Harbour City</small></li></ul></div>
+      <div class="reg" style="--c:var(--island)"><h3>Hong Kong Island <span class="cn">港島</span></h3><ul><li><b><span class="cn">上環</span>Sheung Wan</b><small>Man Mo Temple, Dried Seafood Street</small></li><li><b><span class="cn">中環</span>Central</b><small>IFC, Lan Kwai Fong</small></li><li><b><span class="cn">灣仔</span>Wan Chai</b><small>Convention Centre, Wan Chai Market</small></li><li><b><span class="cn">銅鑼灣</span>Causeway Bay</b><small>Times Square, the trams</small></li></ul></div>
+      <div class="reg" style="--c:var(--peak)"><h3>The Peak <span class="cn">山頂</span></h3><ul><li><b><span class="cn">山頂</span>The Peak</b><small>Switchback hill roads, Peak Tower, Lugard Road Lookout</small></li></ul></div>
+      <div class="reg" style="--c:var(--lantau)"><h3>Lantau and the west <span class="cn">大嶼山</span></h3><ul><li><b><span class="cn">青馬大橋</span>Tsing Ma Bridge</b><small>The suspension bridge</small></li><li><b><span class="cn">機場</span>Airport</b><small>Terminal, Air Cargo Centre</small></li><li><b><span class="cn">東涌</span>Tung Chung</b><small>Gateway to Lantau</small></li><li><b><span class="cn">大嶼山</span>Lantau</b><small>Hills and coast</small></li><li><b><span class="cn">屯門</span>Tuen Mun</b><small>Town Plaza, Gold Coast beach</small></li></ul></div>
+      <div class="reg" style="--c:var(--nt)"><h3>New Territories <span class="cn">新界</span></h3><ul><li><b><span class="cn">獅子山</span>Lion Rock</b><small>The tunnel road north</small></li><li><b><span class="cn">沙田</span>Sha Tin</b><small>Racecourse, Che Kung Temple</small></li><li><b><span class="cn">大埔</span>Tai Po</b><small>Tai Po Market</small></li></ul></div>
     </div>
-    <div class="legend"><span style="--c:var(--kowloon)">Kowloon</span><span style="--c:var(--island)">Hong Kong Island</span><span style="--c:var(--peak)">The Peak</span><span style="--c:var(--lantau)">Lantau and the west</span><span style="--c:var(--nt)">New Territories</span></div>
+    <p class="mapnote">The in-game map is a compact, stylised Hong Kong: districts sit closer together than in real life so a shift fits in five minutes.</p>
   </section>
 
   <section id="modes" aria-labelledby="m-h">
