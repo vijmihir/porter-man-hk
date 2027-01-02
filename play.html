@@ -56,6 +56,11 @@ canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block;backgrou
 .timer small{font-family:var(--f-ui);font-weight:700;font-size:.62em;margin-left:2px;letter-spacing:0;opacity:.85}
 .timer.late{color:var(--taxi);animation:blink .6s steps(2) infinite}
 .timer.frozen{color:var(--cyan)}
+.timer.pend{text-align:right;line-height:1.05;opacity:.92}
+.timer .tpre{display:block;font-family:var(--f-ui);font-size:10px;font-weight:700;letter-spacing:.03em;opacity:.75;white-space:nowrap}
+.timer .tu{font-family:var(--f-ui);font-weight:700;font-size:.8em}
+.mode .warn{display:block;margin-top:6px;font-size:12px;font-weight:700;color:#ffd27a;font-style:normal}
+.mode .warn u{cursor:pointer;color:#fff}
 @keyframes blink{50%{opacity:.35}}
 .cargo{font-size:19px;font-weight:700;margin-top:5px;line-height:1.15}
 .cargo .cn{font-size:15px;color:var(--muted);margin-left:4px}
@@ -403,6 +408,7 @@ h4.sec{font-family:var(--f-display);font-weight:400;font-size:16px;letter-spacin
  .job{padding:6px 10px 7px}
  .stage{font-size:11px;padding:2px 6px 1px}
  .timer{font-size:18px}
+ .timer .tpre{font-size:9px}
  .cargo{font-size:15px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .cargo .cn{font-size:13px}
  .frag{font-size:11px}
@@ -487,8 +493,8 @@ h4.sec{font-family:var(--f-display);font-weight:400;font-size:16px;letter-spacin
       <div class="starthere" id="startHere" hidden><div class="shtxt"><b>New here? Start with the tutorial</b><span>Two minutes. It teaches driving, drifting and deliveries, and pays you HK$500.</span></div><div class="btnrow"><button class="btn" id="shTut" type="button">Start the tutorial</button><button class="btn ghost" id="shNight" type="button">Skip to Night 1</button></div></div>
       <div class="modes">
         <button class="mode career" id="mCareer" type="button" disabled><span class="mcn">夜班</span><b>Career</b><span class="d" id="careerDesc">Nights across Hong Kong with a story, a rival and a twist each night. Earn up to 3 stars to unlock the next.</span><em id="careerProg"></em></button>
-        <button class="mode daily" id="mDaily" type="button" disabled><span class="mcn">每日挑戰</span><b>Daily Challenge</b><span class="d" id="dailyName">A new challenge every day, with the same orders for every player.</span><em id="dailyBest"></em></button>
-        <button class="mode free" id="mFree" type="button" disabled><span class="mcn">自由</span><b>Free Shift</b><span class="d">The classic 5-minute shift from sunset to night, with rush hour and rain.</span><em id="freeBest"></em></button>
+        <button class="mode daily" id="mDaily" type="button" disabled><span class="mcn">每日挑戰</span><b>Daily Challenge</b><span class="d" id="dailyName">A new challenge every day, with the same orders for every player.</span><em id="dailyBest"></em><span class="warn" id="dailyWarn" hidden></span></button>
+        <button class="mode free" id="mFree" type="button" disabled><span class="mcn">自由</span><b>Free Shift</b><span class="d">The classic 5-minute shift from sunset to night, with rush hour and rain.</span><em id="freeBest"></em><span class="warn" id="freeWarn" hidden></span></button>
         <button class="mode day" id="mDay" type="button" disabled><span class="mcn">日更</span><b>Day Shift</b><span class="d">Morning in the city: school runs, office water and dim sum, 6 a.m. to 10 a.m.</span><em id="dayBest"></em></button>
         <button class="mode race" id="mRace" type="button" disabled><span class="mcn">鬥快</span><b>Live Race</b><span class="d" id="raceDesc">Race friends in real time on the same orders. Coming soon.</span><em id="raceNote">Coming soon</em></button>
       </div>
@@ -558,8 +564,8 @@ h4.sec{font-family:var(--f-display);font-weight:400;font-size:16px;letter-spacin
     </section>
     <section class="panel pane" id="pane-lb" hidden>
       <div class="panehead"><h2>Leaderboard · 排行榜</h2></div>
-      <div class="lbname"><label for="lbName">Your name</label><input id="lbName" maxlength="16" autocomplete="nickname" placeholder="e.g. Ah Wing"><button class="sbtn" id="lbSave" type="button">Save name</button></div>
-      <div class="settings"><button class="tog" id="lbDaily" type="button" aria-pressed="true">Today's Daily Challenge</button><button class="tog" id="lbFree" type="button" aria-pressed="false">Free Shift · this week</button></div>
+      <div class="lbname" id="lbNameRow"><label for="lbName">Your name</label><input id="lbName" maxlength="16" autocomplete="nickname" placeholder="e.g. Ah Wing"><button class="sbtn" id="lbSave" type="button">Save name</button></div>
+      <div class="settings" id="lbToggles"><button class="tog" id="lbDaily" type="button" aria-pressed="true">Today's Daily Challenge</button><button class="tog" id="lbFree" type="button" aria-pressed="false">Free Shift · this week</button></div>
       <ol class="lblist" id="lbList"></ol>
       <div class="note" id="lbNote"></div>
     </section>
@@ -1653,6 +1659,8 @@ function decide(v,tx,ty){
   for(const o of opts){r-=o[1];if(r<=0){v.dir=o[0];break}}
 }
 const nearPlayer=(v,d)=>Math.abs(v.x-player.x)<d&&Math.abs(v.y-player.y)<d;
+/* a car stuck behind a parked van quietly leaves (re-enters the city out of sight) instead of driving through it */
+function respawnAway(v){const sp=spawnSpot(700);if(!sp){v.ghost=2;return}v.x=sp.x;v.y=sp.y;v.dir=sp.d;v.ra=sp.d*Math.PI/2;v.speed=v.max*.6;v.stuck=0;v.passT=0;v.brk=0}
 function updateAI(v,dt,quiet){
   const [dx,dy]=DIRS[v.dir];
   let target=v.max;const look=v.len/2+70;let blockedByPlayer=false;
@@ -1668,10 +1676,10 @@ function updateAI(v,dt,quiet){
   else if(!quiet&&v.type==="taxi"&&state==="play"&&Math.abs(player.speed)>170){const rx=v.x-player.x,ry=v.y-player.y,c=Math.cos(player.a),s=Math.sin(player.a),ah=rx*c+ry*s,lat=Math.abs(rx*s-ry*c);if(ah>70&&ah<170&&lat<20&&(DIRS[v.dir][0]*c+DIRS[v.dir][1]*s)>.8&&Math.random()<dt*.35){v.brk=.9;bubble(v.x,v.y,pick(["停車!","落客!","有客!"]))}}
   if(v.yield>0){v.yield-=dt;target=Math.min(target,v.max*.22)}
   else if(!quiet&&player.ghost<=0&&!(v.ghost>0&&run&&!run.moved)){const rx=player.x-v.x,ry=player.y-v.y,ah=rx*dx+ry*dy,lat=Math.abs(rx*dy-ry*dx);
-   if(ah>0&&lat<24){const gap=ah-v.len/2-20;if(gap<70){target=Math.min(target,gap<6?0:gap*2.2);if(gap<40)blockedByPlayer=true;if(run&&!run.moved&&state==="play"&&gap<60){v.passT=(v.passT||0)+dt;if(v.passT>.7){v.ghost=2;v.passT=0}}}}}
+   if(ah>0&&lat<v.wid/2+16){const gap=ah-v.len/2-20;if(gap<70){target=Math.min(target,gap<6?0:gap*2.2);if(gap<40)blockedByPlayer=true;if(run&&!run.moved&&state==="play"&&gap<60){v.passT=(v.passT||0)+dt;if(v.passT>.7){v.passT=0;if(nearPlayer(v,200)&&!v.tram)respawnAway(v);else v.ghost=2}}}}}
   v.speed+=clamp(target-v.speed,-420*dt,110*dt);if(v.speed<0)v.speed=0;
   if(v.speed<6){v.stuck+=dt;if(blockedByPlayer)v.behind+=dt}else{v.stuck=0;v.behind=0}
-  if(v.stuck>2.6&&!blockedByPlayer){v.ghost=1.4;v.stuck=0}
+  if(v.stuck>2.6&&!blockedByPlayer){if(!quiet&&state==="play"&&Math.abs(player.speed)<30&&nearPlayer(v,160)&&!v.tram)respawnAway(v);else v.ghost=1.4;v.stuck=0}
   if(v.ghost>0)v.ghost-=dt;
   if(v.nm>0)v.nm-=dt;
   if(!quiet){
@@ -1732,6 +1740,7 @@ const MULTS=[1,1.2,1.4,1.7,2];
 let drift={t:0,slip:0,smoke:0,snd:0},debris=[],smokeParts=[],ghostRec=[],ghostPlay=null,lastResult=null,scCanvas=null,offerSel=0,offers=null,offerT=0;
 let cfg={shift:300,traffic:1,laiBoost:1,rain:"event",tod0:0,rush:true,timeMul:1,start:11};
 let run={mode:"free",idx:0,rng:null,st:{},notified:{},goal:null,title:""};
+const clockAt=f=>{const gm=Math.floor(clamp(f,0,1)*240),h=((cfg.h0===undefined?18:cfg.h0)+Math.floor(gm/60))%24;return `${String(h).padStart(2,"0")}:${String(gm%60).padStart(2,"0")}`};
 const dayFrac=()=>(cfg.tod0||0)+shiftT/Math.max(1,cfg.shift)*(1-(cfg.tod0||0));
 const SHARE_URL=(()=>{const c="https://claude.ai/artifact/Qcpbj3mxhQaRDTvtFhA9fh";if(!location.protocol.startsWith("http")||/claude/.test(location.hostname))return c;try{if(window.top!==window&&document.referrer)return document.referrer}catch(e){}return location.href.split("#")[0]})();
 const fmtT=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`;
@@ -2115,7 +2124,7 @@ function updateJobCard(force){
       if(pk)r.append(` → ${(job.kind==="ferry"||job.kind==="tram")?job.to2.n:job.to.n+(job.to2?" + "+job.to2.n:"")}`);else if(st==="deliver"&&job.to2)r.append(` → then ${job.to2.n}`)}
   }
   const tm=$("timer");
-  if(pk){tm.innerHTML=`${job.deadline|0}<small>s</small>`;tm.className="timer"}
+  if(pk){tm.innerHTML=`<span class="tpre">${TR("Delivery time after pickup","上貨後送貨時間")}</span>${job.deadline|0}<span class="tu">${TR(" sec"," 秒")}</span>`;tm.className="timer pend"}
   else{const t=Math.ceil(job.timeLeft);tm.textContent=t>=0?fmtT(t):"LATE";tm.className="timer"+(t<0?" late":frozen()?" frozen":"")}
   let cond=1-job.damage,label="";
   if(job.kind==="melt"&&!pk){cond*=meltFresh();label=" fresh"}
@@ -2280,7 +2289,7 @@ function endGame(){
   save.stats.drift=(save.stats.drift||0)+(run.st.drift||0);
   const newB=checkBadges(run,m);
   persist();
-  $("overSub").textContent=run.mode==="free"?"22:00 · 收工":run.mode==="day"?"10:00 · 收工":run.title;
+  $("overSub").textContent=run.mode==="free"||run.mode==="day"?`${clockAt(dayFrac())} · 收工`:run.title;
   const rs=$("rStars");rs.hidden=!g;rs.textContent="";if(g){for(let i=0;i<3;i++){const sp=document.createElement("span");sp.textContent="★";if(i>=st)sp.className="off";rs.append(sp)}}
   $("rGoal").textContent=g?`${g.type==="money"?"Earned":"Delivered"} ${fmtGoal(g,val)}. Stars at ${g.stars.map(v=>fmtGoal(g,v)).join(" / ")}.`:"";
   $("rMoney").textContent=m.toLocaleString("en-HK");$("rDel").textContent=deliveries;$("rOn").textContent=deliveries?pct+"%":"—";
@@ -2307,7 +2316,7 @@ function endGame(){
   if((run.mode==="daily"||run.mode==="free")&&m>0&&LBC){if(save.name){const md=run.mode;lbSubmit(md,m).then(rk=>{const e=document.createElement("span");e.className="gain hot";e.textContent=rk?`Leaderboard: #${rk} ${md==="daily"?"today":"this week"}`:"Score posted to the leaderboard";$("rGains").append(e)}).catch(()=>{const e=document.createElement("span");e.className="gain";e.textContent="Couldn't post to the leaderboard";$("rGains").append(e)})}else add("Save a name in the Ranks tab to join the leaderboard")}
   lastResult={title:run.mode==="free"?"FREE SHIFT":run.title,m,st:g?st:null,deliveries,pct,streak:run.st.streakMax,near:run.st.near,rank:r,date:todayKey()};
   $("hint").hidden=true;clearTimeout(hintTimer);
-  {const h0=cfg.h0===undefined?18:cfg.h0,gm=Math.floor(clamp(dayFrac(),0,1)*240),h1=(h0+Math.floor(gm/60))%24,m1=gm%60,rh=document.querySelector(".r-head");if(rh){rh.textContent="";const bb=document.createElement("b");bb.textContent="搬運單";rh.append(bb,`Porter Man HK · ${String(h0).padStart(2,"0")}:00–${String(h1).padStart(2,"0")}:${String(m1).padStart(2,"0")}`)}}
+  {const h0=cfg.h0===undefined?18:cfg.h0,gm=Math.floor(clamp(dayFrac(),0,1)*240),h1=(h0+Math.floor(gm/60))%24,m1=gm%60,rh=document.querySelector(".r-head");if(rh){rh.textContent="";const bb=document.createElement("b");bb.textContent="搬運單";rh.append(bb,`Porter Man HK · ${clockAt(cfg.tod0||0)}–${clockAt(dayFrac())}`)}}
   const ol=$("rItems");ol.textContent="";
   const addLi=(main,sub,amt)=>{const li=document.createElement("li");const a=document.createElement("span");a.textContent=main;if(sub){const sm=document.createElement("small");sm.textContent=sub;a.append(document.createElement("br"),sm)}li.append(a);if(amt!=null){const b=document.createElement("b");b.textContent=amt;li.append(b)}ol.append(li)};
   for(const it of items.slice(0,7))addLi(`${it.vip?"VIP · ":""}${it.c} ${it.cn}`,`${it.from} → ${it.to}${it.failed?" · failed":it.ok?"":" · late"}${it.mult>1?` · ×${it.mult}`:""}`,it.amt.toLocaleString("en-HK"));
@@ -2421,7 +2430,9 @@ function updatePlayer(dt){
         else{nlx=ex/d;nly=ey/d;pen=R-d}
         hit={wx:nlx*ca-nly*sa,wy:nlx*sa+nly*ca,pen};}
     }
-    if(hit&&!(p.ghost>0||v.yield>0)){
+    if(hit&&!(p.ghost>0||v.yield>0||v.ghost>0)){
+      /* a parked or crawling van is never shoved: the car stops instead (and later slips past) */
+      if(Math.abs(p.speed)<30){window.__nudge=(window.__nudge||0)+1;v.speed=0;v.brk=Math.max(v.brk||0,.5);v.hold=(v.hold||0)+1/60;if(v.hold>.6&&!v.tram){v.hold=0;respawnAway(v)}continue}
       const px2=p.x+hit.wx*hit.pen,py2=p.y+hit.wy*hit.pen;if(!blockedAt(px2,py2,p.a)){p.x=px2;p.y=py2}
       const [vx,vy]=DIRS[v.dir];const rel=-((c*p.speed-vx*v.speed)*hit.wx+(s*p.speed-vy*v.speed)*hit.wy);
       if(rel>DRIVE.bumpSpeed){crash(rel,(p.x+v.x)/2,(p.y+v.y)/2);p.speed*=-.3;v.speed*=.2}else if(rel>0)p.speed*=.55;
@@ -2586,11 +2597,11 @@ window.__miniExtra=(P,sx)=>{if(chase){const [X,Y]=P(chase.x/T,chase.y/T);mctx.fi
 
 /* ================= settings panel, language, tutorial, title ================= */
 let remapWait=null;
-const KNAMES={up:"Gas",down:"Brake / reverse",left:"Steer left",right:"Steer right",brake:"Handbrake / drift",horn:"Horn",nitro:"Nitro",cam:"Camera"};
+const KNAMES_EN={up:"Gas",down:"Brake / reverse",left:"Steer left",right:"Steer right",brake:"Handbrake / drift",horn:"Horn",nitro:"Nitro",cam:"Camera"},KNAMES_ZH={up:"油門",down:"剎車 / 倒車",left:"左轉",right:"右轉",brake:"手掣 / 甩尾",horn:"響號",nitro:"氮氣",cam:"鏡頭"},KNAMES=new Proxy(KNAMES_EN,{get:(o,k)=>(save.lang==="zh"?KNAMES_ZH:KNAMES_EN)[k]});
 const keyLabel=c=>{c=String(c||"");const A={ArrowUp:"↑",ArrowDown:"↓",ArrowLeft:"←",ArrowRight:"→",Space:"Space"};return A[c]||c.replace(/^Key/,"").replace(/^Digit/,"")};
-function setRow(box,label,on,fn){const b=document.createElement("button");b.type="button";b.className="tog";b.setAttribute("aria-pressed",on?"true":"false");b.textContent=`${label}: ${on?"on":"off"}`;b.addEventListener("click",fn);box.append(b)}
+function setRow(box,label,on,fn){const b=document.createElement("button");b.type="button";b.className="tog";b.setAttribute("aria-pressed",on?"true":"false");b.textContent=`${label}: ${on?TR("on","開"):TR("off","關")}`;b.addEventListener("click",fn);box.append(b)}
 function slider(box,label,val,fn){const w=document.createElement("label");w.className="sl";w.textContent=label;const i=document.createElement("input");i.type="range";i.min=0;i.max=100;i.value=Math.round(val*100);i.addEventListener("input",()=>fn(i.value/100));w.append(i);box.append(w)}
-function renderSettingsPanel(){const b=$("setBody");b.textContent="";const sec=t=>{const h=document.createElement("h4");h.className="sec";h.textContent=t;b.append(h);const d=document.createElement("div");d.className="settings";b.append(d);return d};
+function renderSettingsPanel(){$("setTitle").textContent=TR("Settings · 設定","設定");const b=$("setBody");b.textContent="";const sec=t=>{const h=document.createElement("h4");h.className="sec";h.textContent=t;b.append(h);const d=document.createElement("div");d.className="settings";b.append(d);return d};
   const a=sec(TR("Sound","聲音"));slider(a,TR("Master","總音量"),save.vol.master,v=>{save.vol.master=v;initAudio();applyVol();persist()});slider(a,TR("Music","音樂"),save.vol.music,v=>{save.vol.music=v;applyVol();persist()});slider(a,TR("Effects","音效"),save.vol.sfx,v=>{save.vol.sfx=v;applyVol();persist()});
   setRow(a,TR("Cantonese voice","廣東話配音"),!!save.voice,()=>{save.voice=!save.voice;persist();renderSettingsPanel();speakCn("你好,搬運俠")});
   const g=sec(TR("Graphics","畫面"));for(const [k,l] of [["low",TR("Low · fastest","低 · 最流暢")],["med",TR("Medium","中")],["high",TR("High","高")]]){const btn=document.createElement("button");btn.type="button";btn.className="tog";const cur=save.gfx||(COARSE?"med":"high");btn.setAttribute("aria-pressed",cur===k?"true":"false");btn.textContent=l;btn.addEventListener("click",()=>{save.gfx=k;persist();applyGfx();renderSettingsPanel()});g.append(btn)}
@@ -2598,7 +2609,7 @@ function renderSettingsPanel(){const b=$("setBody");b.textContent="";const sec=t
   setRow(g,TR("Clip recorder","自動錄影"),save.clips!==false,()=>{save.clips=save.clips===false;persist();if(save.clips===false)recStop();renderSettingsPanel()});
   const c=sec(TR("Accessibility","無障礙"));setRow(c,TR("Colour-blind markers","色盲模式"),!!save.cb,()=>{save.cb=!save.cb;persist();renderSettingsPanel()});setRow(c,TR("Driving assist","駕駛輔助"),!!save.assist,()=>{save.assist=!save.assist;persist();renderSettingsPanel()});setRow(c,TR("Calm mode (no shake or flashes)","平靜模式"),!!save.calm,()=>{save.calm=!save.calm;if(save.calm){save.fx=false;save.shake=false}persist();renderSettingsPanel()});
   const n=document.createElement("div");n.className="note";n.textContent=TR("Colour-blind markers use blue for pick-ups and orange for drops, with ▲ and ■ symbols. Driving assist adds steering help, gentle auto-braking before walls, calmer traffic and 15% more time.","色盲模式用藍色代表上貨、橙色代表送貨。駕駛輔助會幫你轉彎、撞牆前自動減速,交通較慢,時間多15%。");b.append(n);
-  const l=sec(TR("Language","語言"));for(const [k,t] of [["en","English"],["zh","繁體中文"]]){const btn=document.createElement("button");btn.type="button";btn.className="tog";btn.setAttribute("aria-pressed",(save.lang||"en")===k?"true":"false");btn.textContent=t;btn.addEventListener("click",()=>{const was=save.lang;save.lang=k;if(k==="zh"&&was!=="zh"&&save.voice===undefined)save.voice=true;persist();applyLang();renderSettingsPanel();renderHub();if(k==="zh")speakCn("歡迎返嚟,搬運俠")});l.append(btn)}
+  const l=sec(TR("Language","語言"));for(const [k,t] of [["en","English"],["zh","繁體中文"]]){const btn=document.createElement("button");btn.type="button";btn.className="tog";btn.setAttribute("aria-pressed",(save.lang||"en")===k?"true":"false");btn.textContent=t;btn.addEventListener("click",()=>{const was=save.lang;save.lang=k;persist();applyLang();renderSettingsPanel();renderHub()});l.append(btn)}
   const k=sec(TR("Keyboard","鍵盤"));const m=Object.assign({},KDEF,save.keys||{});for(const a2 in KNAMES){const btn=document.createElement("button");btn.type="button";btn.className="tog";btn.textContent=remapWait===a2?TR(`${KNAMES[a2]}: press a key…`,"請按新的鍵…"):`${KNAMES[a2]}: ${keyLabel(m[a2])}`;btn.addEventListener("click",()=>{remapWait=a2;renderSettingsPanel()});k.append(btn)}
   const rb=document.createElement("button");rb.type="button";rb.className="tog";rb.textContent=TR("Reset keys","重設按鍵");rb.addEventListener("click",()=>{save.keys={};buildKeys();persist();renderSettingsPanel()});k.append(rb)}
 /* language */
@@ -2875,7 +2886,7 @@ function renderHub(){
   $("wallet").textContent=save.wallet.toLocaleString("en-HK");$("streakDays").textContent=TR(`${save.streakDays}-day streak`,`連續 ${save.streakDays} 日`);$("lvWord").textContent=TR("Level","等級");$("walletWord").textContent=TR("Wallet","錢包");
   const c=claimable(),dot=$("mdot");dot.hidden=!c;dot.textContent=c;
   let nextI=LEVELS.findIndex((l,i)=>!((save.stars[i]||0)>=1));
-  $("careerProg").textContent=`${totalStars()} / ${LEVELS.length*3} stars`+(nextI>=0?` · next: Night ${nextI+1}`:" · all nights cleared");
+  $("careerProg").textContent=TR(`${totalStars()} / ${LEVELS.length*3} stars`+(nextI>=0?` · next: Night ${nextI+1}`:" · all nights cleared"),`${totalStars()} / ${LEVELS.length*3} 粒星`+(nextI>=0?` · 下一晚:第 ${nextI+1} 晚`:" · 全部完成"));renderTutWarn();
   $("startHere").hidden=!!(save.tut||(save.stars[0]||0)>0||(save.stats.deliveries||0)>=5);$("startHere").querySelector("b").textContent=TR("New here? Start with the tutorial","新手?由教學開始");$("startHere").querySelector(".shtxt span").textContent=TR("Two minutes. It teaches driving, drifting and deliveries, and pays you HK$500.","兩分鐘學識駕駛、甩尾同送貨,完成有HK$500。");$("shTut").textContent=TR("Start the tutorial","開始教學");$("shNight").textContent=TR("Skip to Night 1","直接玩第一晚");renderRaceCard();
   const dc=dailyCfg();$("dailyName").textContent=TR(`Today: ${dc.name}. Same orders for every player.`,`今日:${dc.cn||dc.name}。所有玩家同一批訂單。`);
   $("dailyBest").textContent=save.daily.best?`${TR("Today's best","今日最佳")} ${fmtHK(save.daily.best)} ${starStr(dc.goal.stars.filter(s=>save.daily.best>=s).length)}`:save.daily.plays?TR(`Played today · no score yet`,"今日玩過 · 未有分數"):TR("Not played yet today","今日未玩");
@@ -3012,7 +3023,7 @@ async function lbSubmit(mode,score){
 async function renderLB(){
   const list=$("lbList"),note=$("lbNote");$("lbName").value=save.name||"";
   $("lbDaily").setAttribute("aria-pressed",lbMode==="daily"?"true":"false");$("lbFree").setAttribute("aria-pressed",lbMode==="free"?"true":"false");
-  list.textContent="";
+  list.textContent="";$("lbNameRow").hidden=!LBC;$("lbToggles").hidden=!LBC;
   if(!LBC){note.textContent=TR("Online rankings are coming soon. Your personal records are in the Badges tab, and the Daily Challenge lets you compare scores with friends by link.","網上排行榜快將推出。個人紀錄喺徽章頁,每日挑戰可以用連結同朋友比分數。");return}
   note.textContent="Loading…";
   try{const rows=await lbFetch(lbMode);list.textContent="";
@@ -3073,6 +3084,8 @@ $("tSet").addEventListener("click",()=>{renderSettingsPanel();$("setModal").hidd
 $("setClose").addEventListener("click",()=>{remapWait=null;$("setModal").hidden=true;$("tSet").focus()});
 $("tTut").addEventListener("click",()=>startGame("tutorial"));
 $("shTut").addEventListener("click",()=>startGame("tutorial"));
+for(const id of ["dailyWarn","freeWarn"])$(id).addEventListener("click",e=>{if(e.target.tagName!=="U")return;e.preventDefault();e.stopPropagation();startGame("tutorial")});
+function renderTutWarn(){for(const id of ["dailyWarn","freeWarn"]){const w=$(id);w.hidden=!!save.tut;if(!save.tut){w.textContent="";const u=document.createElement("u");u.textContent=TR("Play the tutorial","玩教學");w.append(TR("⚠ Hard first shift · tutorial recommended · ","⚠ 新手難度高 · 建議先玩教學 · "),u)}}}
 $("shNight").addEventListener("click",()=>openBrief("career",0));
 $("tTilt").addEventListener("click",()=>setTilt(!tilt.on));
 let scFmt="post";function scRender(){scCanvas=scFmt==="story"?storyCanvas():scoreCanvas();$("scImg").src=scCanvas.toDataURL("image/png");$("scPost").setAttribute("aria-pressed",scFmt==="post"?"true":"false");$("scStory").setAttribute("aria-pressed",scFmt==="story"?"true":"false")}
