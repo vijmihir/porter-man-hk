@@ -164,10 +164,18 @@ kbd{font-family:var(--f-ui);font-weight:700;font-size:13px;padding:1px 6px;borde
 .tb.drift{width:58px;height:58px;font-size:11px;border-color:#c56bff;background:rgba(197,107,255,.2)}
 .pcol2{display:flex;flex-direction:column;gap:10px;align-items:center}
 .lcol{display:flex;flex-direction:column;gap:10px;align-items:flex-start}.srow{display:flex;gap:10px;align-items:center}
-.steer{pointer-events:auto;position:relative;display:block;width:min(48vw,300px);height:96px;border-radius:48px;border:2px solid rgba(255,255,255,.22);background:rgba(13,14,23,.6);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-sizing:border-box;color:rgba(244,239,228,.55);font-family:var(--f-display);font-size:20px;overflow:hidden}
-.steer .sl,.steer .sr{position:absolute;top:50%;transform:translateY(-50%);line-height:1}.steer .sl{left:16px}.steer .sr{right:16px}
-.steer .slbl{position:absolute;left:0;right:0;bottom:7px;text-align:center;font-size:10px;letter-spacing:.14em;opacity:.6}
-.steer i{position:absolute;top:50%;left:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:rgba(63,227,255,.25);border:2px solid var(--cyan);box-shadow:0 0 14px rgba(63,227,255,.4);transition:transform .12s;pointer-events:none}
+.steer{pointer-events:auto;position:fixed;left:0;bottom:0;width:min(56vw,calc(100vw - 190px));height:min(44vh,380px);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;color:var(--ink)}
+.steer .shint{position:absolute;left:max(18px,env(safe-area-inset-left,0px));bottom:calc(22px + env(safe-area-inset-bottom,0px));display:grid;gap:3px;padding:12px 16px;border-radius:16px;border:2px dashed rgba(255,255,255,.22);background:rgba(13,14,23,.45);font-size:15px;letter-spacing:.1em;pointer-events:none;transition:opacity .2s}
+.steer .shint small{font-size:10px;letter-spacing:.04em;opacity:.7;font-weight:600}
+.steer.on .shint{opacity:0}
+.steer .sbase,.steer i{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;display:none}
+.steer .sbase{width:150px;height:64px;margin:-32px 0 0 -75px;border-radius:32px;border:2px solid rgba(255,255,255,.25);background:rgba(13,14,23,.45)}
+.steer i{width:58px;height:58px;margin:-29px 0 0 -29px;background:rgba(63,227,255,.3);border:2px solid var(--cyan);box-shadow:0 0 14px rgba(63,227,255,.45)}
+.steer.on .sbase,.steer.on i{display:block}
+.touch.auto .tb.gas{display:none}
+.touch.auto .tb.brk{width:88px;height:88px;font-size:15px;border-color:#ff6b6b;background:rgba(255,80,80,.2)}
+.touch .pedals{margin-left:auto;flex-direction:column;align-items:flex-end;gap:10px}
+.touch .prow{display:flex;gap:10px;align-items:flex-end}
 .steer.on i{transition:none;background:rgba(63,227,255,.4)}
 .tb.nosb{width:58px;height:58px;font-size:13px;border-color:#5ab8ff;background:rgba(90,184,255,.2)}
 .hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(26px + env(safe-area-inset-bottom,0px));width:max-content;max-width:min(460px,calc(100% - 32px));padding:10px 14px;font-size:17px;line-height:1.3;text-align:center;pointer-events:none}
@@ -287,7 +295,7 @@ h4.sec{font-family:var(--f-display);font-weight:400;font-size:16px;letter-spacin
 .lblist li span:last-child{color:var(--amber);font-weight:700}
 .lblist li.me{background:rgba(255,201,60,.12);outline:1px solid rgba(255,201,60,.45)}
 .touch .grp.mid{flex-direction:column;gap:8px;align-items:center}
-@media (max-width:480px){.tb{width:62px;height:62px}.tb.gas{width:80px;height:80px}.tb.sm{width:44px;height:44px}.tb.nosb{width:48px;height:48px}.tb.drift{width:54px;height:54px}.steer{width:46vw;height:86px}.touch .grp{gap:8px}.tab{padding:10px 10px 8px;font-size:13px}.speedo{display:none}}
+@media (max-width:480px){.tb{width:62px;height:62px}.tb.gas{width:80px;height:80px}.tb.sm{width:44px;height:44px}.tb.nosb{width:48px;height:48px}.tb.drift{width:54px;height:54px}.steer{width:min(56vw,calc(100vw - 180px))}.touch .grp{gap:8px}.tab{padding:10px 10px 8px;font-size:13px}.speedo{display:none}}
 @media (pointer:coarse){.desk{display:none}}
 @media (max-width:720px){.modes{grid-template-columns:1fr}.mode{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center}.mode .mcn{grid-row:span 2;font-size:26px}.mode .d,.mode em{grid-column:1/-1}.pane{padding:14px}.hubtop{padding:12px 14px}.cards.four{grid-template-columns:1fr}.mrow{grid-template-columns:1fr}.mrow .rw{grid-row:auto;grid-column:1;flex-direction:row;align-items:center;justify-content:space-between}}
 
@@ -344,7 +352,7 @@ h4.sec{font-family:var(--f-display);font-weight:400;font-size:16px;letter-spacin
 .scbox img{width:100%;max-width:400px;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 @media (max-width:720px){.event{grid-template-columns:1fr}.event .eside{flex-direction:row;max-width:none}.co{grid-template-columns:1fr 1fr 1fr}.costat b{font-size:18px}}
 @media (max-width:900px){.card.wide{grid-template-columns:auto minmax(0,1fr)}.receipt{grid-column:1/-1}}
-@media (pointer:coarse) and (max-height:520px){.hint{bottom:calc(104px + env(safe-area-inset-bottom,0px))!important;max-width:min(360px,calc(100% - 340px))!important;font-size:14px}.speedo{display:none!important}.steer{height:80px}.tb.gas{width:78px;height:78px}}
+@media (pointer:coarse) and (max-height:520px){.hint{bottom:calc(104px + env(safe-area-inset-bottom,0px))!important;max-width:min(360px,calc(100% - 340px))!important;font-size:14px}.speedo{display:none!important}.steer{height:62vh;width:46vw}.tb.gas{width:78px;height:78px}}
 @media (pointer:coarse){.touch{display:flex}.keys.desk{display:none}.hint{bottom:calc(178px + env(safe-area-inset-bottom,0px))}.speedo{bottom:calc(164px + env(safe-area-inset-bottom,0px))}.speedo b{font-size:30px}}
 @media (max-width:720px){
   .hud{grid-template-columns:1fr auto;grid-template-areas:"job job" "stats map";gap:8px}
@@ -499,7 +507,7 @@ h4.sec{font-family:var(--f-display);font-weight:400;font-size:16px;letter-spacin
         <button class="mode race" id="mRace" type="button" disabled><span class="mcn">鬥快</span><b>Live Race</b><span class="d" id="raceDesc">Race friends in real time on the same orders. Coming soon.</span><em id="raceNote">Coming soon</em></button>
       </div>
       <div class="event" id="eventCard"></div>
-      <div class="settings"><button class="tog" id="tTut" type="button">How to play · tutorial</button><button class="tog" id="tSet" type="button">Settings</button><button class="tog" id="tMusic" type="button" aria-pressed="true">Music: on</button><button class="tog" id="tTilt" type="button" aria-pressed="false">Tilt steering: off</button><span class="note inline" id="padNote">Game controllers work too: plug one in and press any button.</span></div>
+      <div class="settings"><button class="tog" id="tTut" type="button">How to play · tutorial</button><button class="tog" id="tSet" type="button">Settings</button><button class="tog" id="tMusic" type="button" aria-pressed="true">Music: on</button><button class="tog" id="tTilt" type="button" aria-pressed="false">Tilt steering: off</button><button class="tog" id="tAuto" type="button" aria-pressed="true" hidden>Auto-gas: on</button><span class="note inline" id="padNote">Game controllers work too: plug one in and press any button.</span></div>
       <div class="note" id="loadState">Building the city…</div>
       <div class="err" id="loadErr" hidden>The 3D engine didn't load. Check your connection and reload the page.</div>
       <div class="howto" id="howto"><span class="desk"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> or <kbd>WASD</kbd> drive · <kbd>Space</kbd> handbrake · <kbd>H</kbd> horn · <kbd>N</kbd> nitro · <kbd>C</kbd> camera · <kbd>P</kbd> pause · <kbd>F</kbd> photo mode · <kbd>R</kbd> save a clip · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> pick orders · <kbd>B</kbd> music · <kbd>M</kbd> mute.<br></span>Pick up at the blue beam, deliver to the pink one, and choose a Mega Upgrade every few deliveries. Chain near misses, drifts, jumps and shortcuts into combos. Hidden around the city: 30 golden egg tarts and 10 lost cats.</div>
@@ -631,9 +639,8 @@ h4.sec{font-family:var(--f-display);font-weight:400;font-size:16px;letter-spacin
 <div class="overlay" id="scModal" hidden><div class="panel scbox"><div class="settings"><button class="tog" id="scPost" type="button" aria-pressed="true">Post 4:5</button><button class="tog" id="scStory" type="button" aria-pressed="false">Story 9:16</button></div><img id="scImg" alt="Your score card"><div class="btnrow"><button class="btn" id="scSave" type="button">Save image</button><button class="btn ghost" id="scClose" type="button">Close</button></div><div class="note" id="scNote"></div></div></div>
 
 <div class="touch" id="touch" hidden>
-  <div class="lcol"><div class="srow"><button class="tb sm" data-k="horn" aria-label="Horn">HORN</button><button class="tb sm" data-k="cam" aria-label="Change camera">CAM</button><button class="tb nosb" data-k="nos" id="nosBtn" aria-label="Nitro" hidden>NOS</button></div>
-  <div class="steer" id="steerPad" role="slider" aria-label="Steering: touch and slide left or right" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0"><span class="sl" aria-hidden="true">◀</span><span class="slbl" aria-hidden="true">STEER</span><span class="sr" aria-hidden="true">▶</span><i id="steerKnob"></i></div></div>
-  <div class="grp pedals"><div class="pcol2"><button class="tb drift" data-k="brake" aria-label="Handbrake and drift">DRIFT</button><button class="tb brk" data-k="down" aria-label="Brake and reverse">BRAKE</button></div><button class="tb gas" data-k="up" aria-label="Accelerate">GAS</button></div>
+  <div class="steer" id="steerPad" role="slider" aria-label="Steering: put your thumb anywhere here and slide left or right" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0"><span class="shint" aria-hidden="true" id="steerHint"><b>◀ STEER ▶</b><small>thumb anywhere here, slide</small></span><b class="sbase" id="steerBase" aria-hidden="true"></b><i id="steerKnob"></i></div>
+  <div class="grp pedals"><div class="srow"><button class="tb sm" data-k="horn" aria-label="Horn">HORN</button><button class="tb sm" data-k="cam" aria-label="Change camera">CAM</button><button class="tb nosb" data-k="nos" id="nosBtn" aria-label="Nitro" hidden>NOS</button></div><div class="prow"><button class="tb drift" data-k="brake" aria-label="Handbrake and drift">DRIFT</button><button class="tb brk" data-k="down" aria-label="Brake and reverse">BRAKE</button><button class="tb gas" data-k="up" aria-label="Accelerate">GAS</button></div></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -2263,7 +2270,7 @@ function startGame(mode,idx){
   $("goalHud").hidden=!run.goal&&mode!=="race";$("parcelHud").hidden=true;
   for(const k in keys)keys[k]=false;
   job=null;newJob(true);hudExtras();
-  $("menu").hidden=true;$("over").hidden=true;$("up").hidden=true;$("hud").hidden=false;$("touch").hidden=false;$("speedo").hidden=false;
+  $("menu").hidden=true;$("over").hidden=true;$("up").hidden=true;$("hud").hidden=false;$("touch").hidden=false;$("touch").classList.toggle("auto",COARSE&&save.autoGas!==false);$("speedo").hidden=false;
   state="play";paused=false;$("pause").hidden=true;if(!REC.on)recStart();
   camA=player.a;camera.position.set(player.x*K-12,7,player.y*K);
   if(mode==="tutorial"){tut.step=0;tut.t=0;tut.turn=0;tut.horn=0;tut.cam=0;tut.a0=player.a;hintStage=0;showTut()}
@@ -2377,6 +2384,10 @@ function blockedAt(x,y,a){
   return false;
 }
 let lastDistrict="";
+/* touch auto-gas: the van drives itself at city speed, eases off to crawl through pickup and drop rings; BRAKE overrides. 1 = accelerate, 0 = coast, -1 = ease down */
+function autoGas(p,DN,MAX){if(!(COARSE&&save.autoGas!==false)||DN||countdown>0||offers||!job||state!=="play")return 0;
+  if(job.stage!=="tail"){const L=targetLoc();if(L&&Math.hypot(p.x-L.wx,p.y-L.wy)<125)return p.speed>53?-1:p.speed<46?1:0}
+  return p.speed<MAX*.85?1:0}
 function updatePlayer(dt){
   const p=player;
   if(countdown>0){p.speed=0;return}
@@ -2388,11 +2399,12 @@ function updatePlayer(dt){
   const ty=LV("tyres"),rainPen=rain?(ty>=2?1:ty===1?.9:.8):1,turnMul=(1+.15*ty)*rainPen*(1+.08*GR("grip"))*vd.turn;
   if(save.assist&&Math.abs(p.speed)>200){const c0=Math.cos(p.a),s0=Math.sin(p.a);if(blockedAt(p.x+c0*Math.sign(p.speed)*60,p.y+s0*Math.sign(p.speed)*60,p.a))p.speed*=Math.pow(.25,dt)}
   const dz=v=>Math.abs(v)<DRIVE.deadzone?0:(v-Math.sign(v)*DRIVE.deadzone)/(1-DRIVE.deadzone);
-  const steerIn=clamp((keys.right?1:0)-(keys.left?1:0)+dz(pad.steer)+dz(tilt.steer)+dz(tpad.steer),-1,1),UP=keys.up||pad.up,DN=keys.down||pad.down,HB=keys.brake||pad.brake;
+  const steerIn=clamp((keys.right?1:0)-(keys.left?1:0)+dz(pad.steer)+dz(tilt.steer)+dz(tpad.steer),-1,1),DN=keys.down||pad.down,HB=keys.brake||pad.brake,AG=autoGas(p,DN,MAX),UP=keys.up||pad.up||AG>0;
   {const cur=p.steerS||0,toward=Math.abs(steerIn)>Math.abs(cur)&&Math.sign(steerIn||cur)===Math.sign(cur||steerIn),rate=toward?DRIVE.steerRise*(HB?1.6:1):DRIVE.steerFall;p.steerS=cur+clamp(steerIn-cur,-rate*dt,rate*dt)}
   const steer=p.steerS;
   p.thr=UP||nitroT>0?Math.min(1,(p.thr||0)+DRIVE.throttleRise*dt):0;
-  if(UP||nitroT>0){p.speed+=(p.speed<0?620:acc*(.35+.65*p.thr))*dt;p.stopT=0}
+  if(AG<0&&!keys.up){p.speed=Math.max(48,p.speed-560*dt);p.stopT=0}
+  else if(UP||nitroT>0){p.speed+=(p.speed<0?620:acc*(.35+.65*p.thr))*dt;p.stopT=0}
   else if(DN){if(p.speed>5){p.speed-=(rain&&ty<2?420:640)*dt;if(p.speed<0)p.speed=0;p.stopT=0}else{p.stopT=(p.stopT||0)+dt;if(p.stopT>=DRIVE.reverseAfter||p.speed<0)p.speed-=220*dt;else p.speed=0}}
   else{p.stopT=0;const f=(rain&&ty<2?DRIVE.coastBrake*.6:DRIVE.coastBrake)*dt;p.speed=Math.abs(p.speed)<f?0:p.speed-Math.sign(p.speed)*f}
   const drifting=HB&&Math.abs(steer)>.3&&Math.abs(p.speed)>140&&countdown<=0;
@@ -2523,7 +2535,7 @@ function saveClip(noteEl){if(!REC.on||!REC.mr){if(noteEl)noteEl.textContent=recS
 const PHOTO={on:false,yaw:0,pitch:.35,dist:16,filter:"none",hud:false,drag:null};
 const FILTERS={none:"",neon:"saturate(1.7) contrast(1.15) hue-rotate(-8deg)",noir:"grayscale(1) contrast(1.4) brightness(1.05)",film:"sepia(.35) contrast(1.1) saturate(1.25) brightness(1.06)",vapor:"hue-rotate(38deg) saturate(1.6) brightness(1.08)",dawn:"sepia(.2) saturate(1.4) hue-rotate(-18deg) brightness(1.12)"};
 function photoEnter(){if(state!=="play")return;PHOTO.on=true;PHOTO.yaw=player.a+Math.PI;PHOTO.pitch=.3;PHOTO.dist=16;state="photo";paused=true;$("pause").hidden=true;$("hud").hidden=true;$("touch").hidden=true;$("speedo").hidden=true;$("combo").hidden=true;$("photoBar").hidden=false;if(engGain)engGain.gain.value=0;renderPhotoBar()}
-function photoExit(){PHOTO.on=false;cv.style.filter="";$("photoBar").hidden=true;state="play";$("hud").hidden=false;$("touch").hidden=false;$("speedo").hidden=false;setPaused(true)}
+function photoExit(){PHOTO.on=false;cv.style.filter="";$("photoBar").hidden=true;state="play";$("hud").hidden=false;$("touch").hidden=false;$("touch").classList.toggle("auto",COARSE&&save.autoGas!==false);$("speedo").hidden=false;setPaused(true)}
 function renderPhotoBar(){const fb=$("phFilters");fb.textContent="";for(const k in FILTERS){const b=document.createElement("button");b.type="button";b.className="tog";b.textContent=k[0].toUpperCase()+k.slice(1);b.setAttribute("aria-pressed",PHOTO.filter===k?"true":"false");b.addEventListener("click",()=>{PHOTO.filter=k;cv.style.filter=FILTERS[k];renderPhotoBar()});fb.append(b)}}
 function photoCamera(dt){const px=player.x*K,pz=player.y*K,pe=elevAt(player.x,player.y)+(player.air||0);if(keys.left)PHOTO.yaw-=dt*1.5;if(keys.right)PHOTO.yaw+=dt*1.5;if(keys.up)PHOTO.pitch=clamp(PHOTO.pitch+dt,.02,1.45);if(keys.down)PHOTO.pitch=clamp(PHOTO.pitch-dt,.02,1.45);
   const d=PHOTO.dist;camera.position.set(px+Math.cos(PHOTO.yaw)*Math.cos(PHOTO.pitch)*d,pe+1+Math.sin(PHOTO.pitch)*d,pz+Math.sin(PHOTO.yaw)*Math.cos(PHOTO.pitch)*d);camera.lookAt(px,pe+1.4,pz);if(camera.fov!==55){camera.fov=55;camera.updateProjectionMatrix()}}
@@ -2623,13 +2635,13 @@ function applyLang(){for(const [sel,en,zh] of I18N){for(const el of document.que
 /* tutorial */
 const tut={step:0,t:0,turn:0,horn:0,cam:0,a0:0};
 const TUT=[
- [()=>COARSE?TR("Hold <b>GAS</b> to drive forward.","按住 <b>油</b> 向前行。"):TR("Hold <kbd>↑</kbd> or <kbd>W</kbd> to drive forward.","按住 <kbd>↑</kbd> 或 <kbd>W</kbd> 向前行。"),()=>Math.abs(player.speed)>150],
- [()=>COARSE?TR("Touch the <b>STEER</b> pad and slide left or right. Take a few turns.","按住 <b>STEER</b> 向左右滑動轉彎,試幾次。"):TR("Steer with <kbd>←</kbd> <kbd>→</kbd> (or <kbd>A</kbd> <kbd>D</kbd>). Take a few turns.","用 <kbd>←</kbd> <kbd>→</kbd> 轉彎,試幾次。"),()=>tut.turn>3],
+ [()=>COARSE?(save.autoGas!==false?TR("The van drives itself. Hold <b>BRAKE</b> to slow down; keep holding to reverse.","架車會自己行。按住 <b>BRAKE</b> 減速,停低再按住就倒車。"):TR("Hold <b>GAS</b> to drive forward.","按住 <b>GAS</b> 向前行。")):TR("Hold <kbd>↑</kbd> or <kbd>W</kbd> to drive forward.","按住 <kbd>↑</kbd> 或 <kbd>W</kbd> 向前行。"),()=>Math.abs(player.speed)>150],
+ [()=>COARSE?TR("Put your left thumb anywhere on the left side and slide to steer. Take a few turns.","左手拇指放喺左邊任何位置,左右滑就轉彎,試幾次。"):TR("Steer with <kbd>←</kbd> <kbd>→</kbd> (or <kbd>A</kbd> <kbd>D</kbd>). Take a few turns.","用 <kbd>←</kbd> <kbd>→</kbd> 轉彎,試幾次。"),()=>tut.turn>3],
  [()=>TR("Follow the arrow and dotted line to the <b style='color:var(--cyan)'>blue beam</b>, then stop inside the ring to load.","跟住箭咀同虛線去<b style='color:var(--cyan)'>藍色光柱</b>,喺圈入面停車上貨。"),()=>job&&job.stage!=="pickup"],
  [()=>TR("Now deliver to the <b style='color:var(--pink)'>pink beam</b> before the timer runs out. Crashes damage the cargo.","而家去<b style='color:var(--pink)'>粉紅色光柱</b>送貨,唔好撞車。"),()=>deliveries>=1],
  [()=>TR("Pick your next order: press <b>1</b>, <b>2</b> or <b>3</b>, or tap one. Special orders pay more.","揀下一張單:按 <b>1</b> <b>2</b> <b>3</b> 或者點一下。"),()=>!!job],
  [()=>COARSE?TR("Drift: at speed, hold <b>DRIFT</b> while steering, then let go for a boost.","甩尾:高速時按住 <b>DRIFT</b> 再轉彎,放手就加速。"):TR("Drift: at speed, hold <kbd>Space</kbd> while steering, then let go for a <b>drift boost</b>.","甩尾:高速時按住 <kbd>Space</kbd> 再轉彎,放手就加速。"),()=>run.st.drift>1||run.st.dboost>=1||tut.t>25],
- [()=>TR("Honk the horn ("+(COARSE?"喇叭":"<kbd>H</kbd>")+") and switch the camera ("+(COARSE?"視角":"<kbd>C</kbd>")+").","響號同轉鏡頭試吓。"),()=>tut.horn&&tut.cam],
+ [()=>TR("Honk the horn ("+(COARSE?"<b>HORN</b>":"<kbd>H</kbd>")+") and switch the camera ("+(COARSE?"<b>CAM</b>":"<kbd>C</kbd>")+").","響號同轉鏡頭試吓。"),()=>tut.horn&&tut.cam],
  [()=>TR("Red packets <span class='cn'>利是</span> are cash, milk tea <span class='cn'>奶茶</span> is a speed boost. Chain stunts for a <b>combo</b>. You're ready!","利是係錢,奶茶加速,連續特技有連環獎金。你準備好喇!"),()=>tut.t>6]];
 function tutTick(dt){tut.t+=dt;tut.turn+=Math.abs(angDiff(player.a,tut.a0));tut.a0=player.a;const s=TUT[tut.step];if(!s)return;
   if(s[1]()){tut.step++;tut.t=0;chime();if(tut.step>=TUT.length){save.tut=true;save.wallet+=500;checkBadges(null,0);persist();toastMsg("學師完成","TUTORIAL COMPLETE · +HK$500",2200);setTimeout(()=>{if(state==="play"&&run.mode==="tutorial"){shiftT=shiftLen}},2600);return}showTut()}}
@@ -2842,10 +2854,12 @@ function unlockAudio(){initAudio();if(!ac)return;try{if(navigator.audioSession)n
   if(unlockAudio.el&&unlockAudio.el.paused)unlockAudio.el.play().catch(()=>{});
   startMusic();audioUnlocked=ac.state==="running";}
 for(const ev of ["pointerdown","touchend","click","keydown"])addEventListener(ev,unlockAudio,{capture:true,passive:true});
-{const sp=$("steerPad"),kn=$("steerKnob");
-  const upd=e=>{const r=sp.getBoundingClientRect(),half=r.width/2-34;let v=(e.clientX-(r.left+r.width/2))/Math.max(40,half);v=clamp(v,-1,1);const a=Math.abs(v);tpad.steer=a<.1?0:Math.sign(v)*Math.min(1,(a-.1)/.75);kn.style.transform=`translateX(${v*half}px)`;sp.setAttribute("aria-valuenow",tpad.steer.toFixed(2))};
-  const end=e=>{if(e&&tpad.id!==null&&e.pointerId!==tpad.id)return;tpad.id=null;tpad.steer=0;kn.style.transform="";sp.classList.remove("on");sp.setAttribute("aria-valuenow","0")};
-  sp.addEventListener("pointerdown",e=>{e.preventDefault();tpad.id=e.pointerId;try{sp.setPointerCapture(e.pointerId)}catch(_){}sp.classList.add("on");if(paused)setPaused(false);upd(e)});
+{const sp=$("steerPad"),kn=$("steerKnob"),base=$("steerBase"),MAXD=60;let ox=0,oy=0;
+  const place=(el,x,y)=>{el.style.left=x+"px";el.style.top=y+"px"};
+  const upd=e=>{const r=sp.getBoundingClientRect();let dx=e.clientX-ox;if(Math.abs(dx)>MAXD){ox=e.clientX-Math.sign(dx)*MAXD;dx=Math.sign(dx)*MAXD;place(base,ox-r.left,oy-r.top)}
+    const v=dx/MAXD;tpad.steer=Math.sign(v)*Math.pow(Math.abs(v),1.25);place(kn,ox-r.left+dx,oy-r.top);sp.setAttribute("aria-valuenow",tpad.steer.toFixed(2))};
+  const end=e=>{if(e&&tpad.id!==null&&e.pointerId!==tpad.id)return;tpad.id=null;tpad.steer=0;sp.classList.remove("on");sp.setAttribute("aria-valuenow","0")};
+  sp.addEventListener("pointerdown",e=>{e.preventDefault();if(tpad.id!==null)return;tpad.id=e.pointerId;try{sp.setPointerCapture(e.pointerId)}catch(_){}const r=sp.getBoundingClientRect();ox=e.clientX;oy=e.clientY;place(base,ox-r.left,oy-r.top);sp.classList.add("on");if(paused)setPaused(false);upd(e)});
   sp.addEventListener("pointermove",e=>{if(e.pointerId===tpad.id)upd(e)});
   for(const ev of ["pointerup","pointercancel","lostpointercapture"])sp.addEventListener(ev,end);sp.addEventListener("contextmenu",e=>e.preventDefault())}
 document.querySelectorAll(".tb").forEach(b=>{
@@ -3061,7 +3075,7 @@ function renderEvent(){
   el.querySelector(".ep").textContent=w.claimed?TR("Complete! Paint unlocked in the garage.","完成!新車身已解鎖。"):`${ev.k==="money"?fmtHK(w.prog):Math.round(w.prog)} / ${ev.k==="money"?fmtHK(ev.goal):ev.goal}`;
   el.querySelector(".sw").style.background=`linear-gradient(180deg,${ev.paint.roof} 0 32%,${ev.paint.body} 32%)`;el.querySelector("small").textContent=TR(`Reward: ${ev.paint.c} ${ev.paint.n} paint`,`獎勵:${ev.paint.c}車身`);
 }
-function renderSettings(){const m=$("tMusic");m.setAttribute("aria-pressed",mus.on?"true":"false");m.textContent=`${TR("Music","音樂")}: ${mus.on?TR("on","開"):TR("off","關")}`;const t=$("tTilt");t.setAttribute("aria-pressed",tilt.on?"true":"false");t.textContent=`${TR("Tilt steering","傾斜轉向")}: ${tilt.on?TR("on","開"):TR("off","關")}`}
+function renderSettings(){{const ag=save.autoGas!==false,t=$("tAuto");t.hidden=!COARSE;t.textContent=TR(`Auto-gas: ${ag?"on":"off"}`,`自動油門: ${ag?"開":"關"}`);t.setAttribute("aria-pressed",ag);$("touch").classList.toggle("auto",ag)}const m=$("tMusic");m.setAttribute("aria-pressed",mus.on?"true":"false");m.textContent=`${TR("Music","音樂")}: ${mus.on?TR("on","開"):TR("off","關")}`;const t=$("tTilt");t.setAttribute("aria-pressed",tilt.on?"true":"false");t.textContent=`${TR("Tilt steering","傾斜轉向")}: ${tilt.on?TR("on","開"):TR("off","關")}`}
 function renderCompany(){
   const fl=save.fleet,p=fleetPending();$("coDrivers").textContent=fl.drivers;$("coRate").textContent=fmtHK(fleetRate());$("coPend").textContent=fmtHK(p);
   const cb=$("coCollect");cb.disabled=p<=0;cb.textContent=p>0?`Collect ${fmtHK(p)}`:"Nothing to collect yet";
@@ -3088,6 +3102,7 @@ for(const id of ["dailyWarn","freeWarn"])$(id).addEventListener("click",e=>{if(e
 function renderTutWarn(){for(const id of ["dailyWarn","freeWarn"]){const w=$(id);w.hidden=!!save.tut;if(!save.tut){w.textContent="";const u=document.createElement("u");u.textContent=TR("Play the tutorial","玩教學");w.append(TR("⚠ Hard first shift · tutorial recommended · ","⚠ 新手難度高 · 建議先玩教學 · "),u)}}}
 $("shNight").addEventListener("click",()=>openBrief("career",0));
 $("tTilt").addEventListener("click",()=>setTilt(!tilt.on));
+$("tAuto").addEventListener("click",()=>{save.autoGas=save.autoGas===false;persist();renderSettings()});
 let scFmt="post";function scRender(){scCanvas=scFmt==="story"?storyCanvas():scoreCanvas();$("scImg").src=scCanvas.toDataURL("image/png");$("scPost").setAttribute("aria-pressed",scFmt==="post"?"true":"false");$("scStory").setAttribute("aria-pressed",scFmt==="story"?"true":"false")}
 $("scPost").addEventListener("click",()=>{scFmt="post";scRender()});$("scStory").addEventListener("click",()=>{scFmt="story";scRender()});
 $("clipBtn").addEventListener("click",()=>{const n=$("clipNote");n.hidden=false;saveClip(n)});
